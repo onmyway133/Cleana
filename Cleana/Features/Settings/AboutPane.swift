@@ -20,10 +20,6 @@ struct AboutPane: View {
                 }
                 .padding(.vertical, 6)
             }
-            Section("Safety") {
-                Label("Items go to the Trash unless you turn on Delete immediately.", systemSymbol: .trash)
-                Label("Settings, credentials, memory and source code are never touched.", systemSymbol: .lockFill)
-            }
         }
     }
 }
