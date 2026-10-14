@@ -25,9 +25,9 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
 
     var group: Group {
         switch self {
-        case .xcode, .android, .flutter, .gameEngines, .logs: .platforms
+        case .android, .flutter, .gameEngines, .logs: .platforms
         case .javascript, .rust, .go, .python, .java, .dotnet, .php, .ruby, .buildTools: .languages
-        case .claude, .codex, .aiModels, .editors, .homebrew, .testBrowsers: .tools
+        case .xcode, .claude, .codex, .aiModels, .editors, .homebrew, .testBrowsers: .tools
         }
     }
 
