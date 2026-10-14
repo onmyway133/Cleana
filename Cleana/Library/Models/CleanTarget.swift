@@ -11,6 +11,8 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
     let source: Source
     /// Which found items start out selected after a scan.
     let preselect: Preselect
+    /// How found items are removed.
+    let removal: ScanItem.Removal
 
     init(
         id: String,
@@ -19,7 +21,8 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         subtitle: String,
         symbol: SFSymbol,
         source: Source,
-        preselect: Preselect = .all
+        preselect: Preselect = .all,
+        removal: ScanItem.Removal = .file
     ) {
         self.id = id
         self.category = category
@@ -28,13 +31,14 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         self.symbol = symbol
         self.source = source
         self.preselect = preselect
+        self.removal = removal
     }
 
     enum Source: Hashable, Sendable {
         /// Every direct child of these folders (relative to home) is one item, except `excluding` names.
         case contents([String], excluding: Set<String> = [])
-        /// Every child of every child of this folder is one item, like sessions inside project folders.
-        case grandchildren(String, excluding: Set<String> = [])
+        /// Every child of every child of these folders is one item, like sessions inside project folders.
+        case grandchildren([String], excluding: Set<String> = [])
         /// Each of these paths (relative to home) is one item if it exists.
         case paths([String])
         /// Build output and dependency folders inside projects under the user's project folders.

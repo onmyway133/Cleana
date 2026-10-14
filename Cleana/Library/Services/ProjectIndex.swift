@@ -7,6 +7,8 @@ nonisolated struct ProjectRule: Hashable, Sendable {
     let markers: [String]
     /// Folder names inside the project that are safe to remove.
     let folders: [String]
+    /// A file that must exist inside the folder, like `pyvenv.cfg` for a virtual environment.
+    var requiredInside: String? = nil
 
     func matches(_ names: Set<String>) -> Bool {
         markers.contains { marker in
@@ -58,9 +60,12 @@ nonisolated struct ProjectIndex: Sendable {
         let names = Set(children.map(\.lastPathComponent))
         var claimed = Set<String>()
         for rule in rules where rule.matches(names) {
-            for name in rule.folders where names.contains(name) {
+            for name in rule.folders where names.contains(name) || (name.contains("/") && names.contains(String(name.prefix { $0 != "/" }))) {
                 let url = folder.appending(path: name)
-                if Self.isRealFolder(url) {
+                let isConfirmed = rule.requiredInside.map {
+                    FileManager.default.fileExists(atPath: url.appending(path: $0).path(percentEncoded: false))
+                } ?? true
+                if isConfirmed, Self.isRealFolder(url) {
                     artifacts[rule, default: []].append(url)
                     claimed.insert(name)
                 }

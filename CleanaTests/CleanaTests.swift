@@ -88,3 +88,39 @@ struct ProjectIndexTests {
         #expect(projects(dotnet) == ["dotnet"])
     }
 }
+
+struct RemovalTests {
+    let fm = FileManager.default
+
+    func tempRoot() throws -> URL {
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        return root
+    }
+
+    @Test func expandsTrailingGlob() throws {
+        let root = try tempRoot()
+        defer { try? fm.removeItem(at: root) }
+        for name in ["AndroidStudio2024.1", "AndroidStudio2025.2", "Chrome"] {
+            try fm.createDirectory(at: root.appending(path: "Caches/Google/\(name)"), withIntermediateDirectories: true)
+        }
+        let scanner = Scanner(home: root, projects: Task { ProjectIndex() })
+        let names = Set(scanner.expand("Caches/Google/AndroidStudio*").map(\.lastPathComponent))
+        #expect(names == ["AndroidStudio2024.1", "AndroidStudio2025.2"])
+    }
+
+    @Test func forceDeleteRemovesReadOnlyTree() async throws {
+        let root = try tempRoot()
+        defer { try? Cleaner.makeWritable(root); try? fm.removeItem(at: root) }
+        let module = root.appending(path: "go/pkg/mod/example.com/lib@v1.0.0")
+        try fm.createDirectory(at: module, withIntermediateDirectories: true)
+        fm.createFile(atPath: module.appending(path: "lib.go").path(percentEncoded: false), contents: Data("package lib".utf8))
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: module.path(percentEncoded: false))
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: module.deletingLastPathComponent().path(percentEncoded: false))
+
+        let target = root.appending(path: "go/pkg/mod")
+        let item = ScanItem(url: target, size: 1, lastModified: nil, removal: .forceDelete)
+        try await Cleaner(home: root, deletesPermanently: false).remove(item)
+        #expect(!fm.fileExists(atPath: target.path(percentEncoded: false)))
+    }
+}

@@ -89,8 +89,11 @@ final class CleanStore {
                     group.addTask { await scanner.scan(target) }
                 }
                 var done = 0
-                for await result in group {
+                var claimed = Set<URL>()
+                for await found in group {
                     done += 1
+                    // A folder matched by two targets (like `build` for Gradle and CMake) is listed once.
+                    let result = TargetResult(target: found.target, items: found.items.filter { claimed.insert($0.url).inserted })
                     results[result.target.id] = result
                     selection.formUnion(result.target.preselected(result.items, now: .now))
                     progress = Double(done) / Double(targets.count)

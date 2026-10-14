@@ -30,8 +30,30 @@ nonisolated struct Cleaner: Sendable {
             } else {
                 try FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
             }
+        case .forceDelete:
+            try Self.makeWritable(item.url)
+            try FileManager.default.removeItem(at: item.url)
         case let .simulator(udid):
             _ = try await Shell.run("/usr/bin/xcrun", ["simctl", "delete", udid])
+        }
+    }
+}
+
+extension Cleaner {
+    /// Adds owner write permission to every folder in the tree so it can be deleted. Never follows symlinks.
+    nonisolated static func makeWritable(_ url: URL) throws {
+        let fm = FileManager.default
+        func addWrite(_ url: URL) {
+            guard let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+                  values.isDirectory == true, values.isSymbolicLink != true,
+                  let attributes = try? fm.attributesOfItem(atPath: url.path(percentEncoded: false)),
+                  let mode = attributes[.posixPermissions] as? NSNumber else { return }
+            try? fm.setAttributes([.posixPermissions: NSNumber(value: mode.uint16Value | 0o700)], ofItemAtPath: url.path(percentEncoded: false))
+        }
+        addWrite(url)
+        guard let enumerator = fm.enumerator(at: url, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey], options: [], errorHandler: { _, _ in true }) else { return }
+        for case let child as URL in enumerator {
+            addWrite(child)
         }
     }
 }

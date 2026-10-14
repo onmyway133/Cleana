@@ -18,13 +18,13 @@ nonisolated struct Scanner: Sendable {
         case let .contents(paths, excluding):
             let urls = paths.flatMap { children(of: home.appending(path: $0)) }
             items = await measure(urls.filter { !excluding.contains($0.lastPathComponent) })
-        case let .grandchildren(path, excluding):
-            let urls = children(of: home.appending(path: path))
+        case let .grandchildren(paths, excluding):
+            let urls = paths.flatMap { children(of: home.appending(path: $0)) }
                 .flatMap { parent in children(of: parent).map { (parent, $0) } }
                 .filter { !excluding.contains($0.1.lastPathComponent) }
             items = await measure(urls.map(\.1), detail: { $0.deletingLastPathComponent().lastPathComponent })
         case let .paths(paths):
-            let urls = paths.map { home.appending(path: $0) }.filter(exists)
+            let urls = paths.flatMap(expand).filter(exists)
             items = await measure(urls)
         case let .projectArtifacts(rules):
             let urls = await projects.value.artifacts(for: rules)
@@ -33,7 +33,10 @@ nonisolated struct Scanner: Sendable {
         case let .simulators(available):
             items = await simulators(available: available)
         }
-        return TargetResult(target: target, items: items.filter { $0.size > 0 }.sorted { $0.size > $1.size })
+        let found = items.filter { $0.size > 0 }.map { item in
+            item.removal == .file ? item.with(removal: target.removal) : item
+        }
+        return TargetResult(target: target, items: found.sorted { $0.size > $1.size })
     }
 
     // MARK: - Measuring
@@ -50,6 +53,19 @@ nonisolated struct Scanner: Sendable {
             var items: [ScanItem] = []
             for await item in group { if let item { items.append(item) } }
             return items
+        }
+    }
+
+    /// Expands a trailing `*` in the last path component, like `Library/Caches/Google/AndroidStudio*`.
+    func expand(_ path: String) -> [URL] {
+        let url = home.appending(path: path)
+        let pattern = url.lastPathComponent
+        guard let star = pattern.firstIndex(of: "*") else { return [url] }
+        let prefix = pattern[..<star]
+        let suffix = pattern[pattern.index(after: star)...]
+        return children(of: url.deletingLastPathComponent()).filter {
+            let name = $0.lastPathComponent
+            return name.hasPrefix(prefix) && name.hasSuffix(suffix) && name.count >= prefix.count + suffix.count
         }
     }
 

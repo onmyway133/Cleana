@@ -22,7 +22,13 @@ nonisolated struct ScanItem: Identifiable, Hashable, Sendable {
 
     enum Removal: Hashable, Sendable {
         case file
+        /// Read-only trees like the Go module cache: made writable, then deleted without the Trash.
+        case forceDelete
         case simulator(udid: String)
+    }
+
+    func with(removal: Removal) -> ScanItem {
+        ScanItem(url: url, name: name, detail: detail, size: size, lastModified: lastModified, removal: removal)
     }
 
     /// Whether the item hasn't been touched for `days` days. Unknown dates count as stale.

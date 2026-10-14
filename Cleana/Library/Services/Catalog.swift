@@ -2,7 +2,7 @@ import Foundation
 
 /// Every cleaning target Cleana knows about. Paths are relative to the home folder.
 nonisolated enum Catalog {
-    static let targets: [CleanTarget] = xcode + javascript + ai + packages + system
+    static let targets: [CleanTarget] = xcode + javascript + python + rustGo + jvm + languages + ai + tools + system
 
     /// Every project rule, so one walk over the project folders serves all targets.
     static var projectRules: [ProjectRule] {
@@ -71,8 +71,24 @@ nonisolated enum Catalog {
             id: "xcode.archives", category: .xcode,
             title: "Archives", subtitle: "Release builds with dSYMs, review before removing",
             symbol: .archiveboxFill,
-            source: .grandchildren("Library/Developer/Xcode/Archives"),
+            source: .grandchildren(["Library/Developer/Xcode/Archives"]),
             preselect: .none
+        ),
+        CleanTarget(
+            id: "xcode.packageCaches", category: .xcode,
+            title: "Swift Package Caches", subtitle: "SwiftPM, CocoaPods and Carthage downloads",
+            symbol: .swift,
+            source: .paths(["Library/Caches/org.swift.swiftpm", "Library/Caches/CocoaPods", "Library/Caches/org.carthage.CarthageKit"])
+        ),
+        CleanTarget(
+            id: "xcode.projectBuilds", category: .xcode,
+            title: "Project Build Folders", subtitle: "Swift package .build and CocoaPods Pods in projects",
+            symbol: .folderFill,
+            source: .projectArtifacts([
+                ProjectRule(markers: ["Package.swift"], folders: [".build"]),
+                ProjectRule(markers: ["Podfile"], folders: ["Pods"]),
+            ]),
+            preselect: .staleAfter(days: 30)
         ),
     ]
 
@@ -86,9 +102,15 @@ nonisolated enum Catalog {
         ),
         CleanTarget(
             id: "js.buildCaches", category: .javascript,
-            title: "Build Caches", subtitle: "Next.js, Nuxt, SvelteKit, Turborepo and Parcel output",
+            title: "Build Caches", subtitle: "Next.js, Nuxt, SvelteKit, Astro, Vite, Turborepo and coverage output",
             symbol: .boltFill,
-            source: .projectArtifacts([ProjectRule(markers: ["package.json"], folders: [".next", ".turbo", ".nuxt", ".svelte-kit", ".parcel-cache", ".angular"])]),
+            source: .projectArtifacts([
+                ProjectRule(markers: ["package.json"], folders: [
+                    ".next", ".nuxt", ".output", ".svelte-kit", ".astro", ".turbo", ".parcel-cache", ".angular",
+                    ".vite", ".nx", ".docusaurus", ".expo", ".metro", "storybook-static", ".nyc_output", "coverage",
+                ]),
+                ProjectRule(markers: ["turbo.json"], folders: [".turbo"]),
+            ]),
             preselect: .staleAfter(days: 30)
         ),
         CleanTarget(
@@ -99,83 +121,9 @@ nonisolated enum Catalog {
         ),
         CleanTarget(
             id: "js.yarnBun", category: .javascript,
-            title: "Yarn and Bun Caches", subtitle: "Global package caches",
+            title: "Yarn, Bun and Corepack", subtitle: "Global package caches",
             symbol: .cubeTransparentFill,
-            source: .paths(["Library/Caches/Yarn", ".yarn/berry/cache", ".bun/install/cache"])
-        ),
-    ]
-
-    static let ai: [CleanTarget] = [
-        CleanTarget(
-            id: "ai.claudeSessions", category: .ai,
-            title: "Claude Code Sessions", subtitle: "Transcripts older than 30 days, memory is kept",
-            symbol: .textBubbleFill,
-            source: .grandchildren(".claude/projects", excluding: ["memory"]),
-            preselect: .staleAfter(days: 30)
-        ),
-        CleanTarget(
-            id: "ai.claudeScratch", category: .ai,
-            title: "Claude Code Scratch", subtitle: "Checkpoints, debug logs, snapshots, paste and image caches",
-            symbol: .appleTerminalFill,
-            source: .contents([
-                ".claude/file-history", ".claude/debug", ".claude/paste-cache", ".claude/shell-snapshots",
-                ".claude/session-env", ".claude/todos", ".claude/statsig", ".claude/logs", ".claude/cache",
-                ".claude/image-cache",
-            ]),
-            preselect: .staleAfter(days: 7)
-        ),
-        CleanTarget(
-            id: "ai.editorCaches", category: .ai,
-            title: "Editor Caches", subtitle: "VS Code and Cursor caches and logs, settings are kept",
-            symbol: .chevronLeftForwardslashChevronRight,
-            source: .paths(["Code", "Cursor"].flatMap { app in
-                ["Cache", "CachedData", "CachedExtensionVSIXs", "Code Cache", "GPUCache", "logs"]
-                    .map { "Library/Application Support/\(app)/\($0)" }
-            })
-        ),
-        CleanTarget(
-            id: "ai.huggingFace", category: .ai,
-            title: "Hugging Face Models", subtitle: "Downloaded models, large to fetch again",
-            symbol: .brain,
-            source: .contents([".cache/huggingface/hub"]),
-            preselect: .none
-        ),
-    ]
-
-    static let packages: [CleanTarget] = [
-        CleanTarget(
-            id: "pkg.homebrew", category: .packages,
-            title: "Homebrew Downloads", subtitle: "Bottles and source archives already installed",
-            symbol: .mugFill,
-            source: .contents(["Library/Caches/Homebrew"])
-        ),
-        CleanTarget(
-            id: "pkg.swift", category: .packages,
-            title: "SwiftPM, CocoaPods, Carthage", subtitle: "Shared dependency caches",
-            symbol: .swift,
-            source: .paths(["Library/Caches/org.swift.swiftpm", "Library/Caches/CocoaPods", "Library/Caches/org.carthage.CarthageKit"])
-        ),
-        CleanTarget(
-            id: "pkg.python", category: .packages,
-            title: "pip and uv", subtitle: "Python package caches",
-            symbol: .scroll,
-            source: .paths(["Library/Caches/pip", ".cache/uv"])
-        ),
-        CleanTarget(
-            id: "pkg.gradle", category: .packages,
-            title: "Gradle", subtitle: "Downloaded dependencies and build caches",
-            symbol: .gearshape2Fill,
-            source: .paths([".gradle/caches"])
-        ),
-    ]
-
-    static let system: [CleanTarget] = [
-        CleanTarget(
-            id: "system.logs", category: .system,
-            title: "Logs", subtitle: "App logs older than 30 days, crash reports are kept",
-            symbol: .textDocumentFill,
-            source: .contents(["Library/Logs"], excluding: ["DiagnosticReports"]),
-            preselect: .staleAfter(days: 30)
+            source: .paths(["Library/Caches/Yarn", ".yarn/berry/cache", ".bun/install/cache", ".cache/node/corepack"])
         ),
     ]
 }
