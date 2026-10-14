@@ -4,3 +4,6 @@ DerivedData/
 *.xcuserstate
 xcuserdata/
 .build/
+*/build/*
+/build/
+fastlane/report.xml
