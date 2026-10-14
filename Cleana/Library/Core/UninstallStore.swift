@@ -12,7 +12,12 @@ final class UninstallStore {
     var search = ""
 
     var selectedAppID: URL? {
-        didSet { if oldValue != selectedAppID { loadLeftovers() } }
+        didSet {
+            guard oldValue != selectedAppID else { return }
+            // Picking another app replaces the last uninstall result. Uninstall itself clears the selection, which keeps it.
+            if selectedAppID != nil { lastOutcome = nil }
+            loadLeftovers()
+        }
     }
     private(set) var leftovers: [Leftover] = []
     private(set) var isLoadingLeftovers = false
