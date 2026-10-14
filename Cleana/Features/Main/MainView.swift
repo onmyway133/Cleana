@@ -23,6 +23,7 @@ struct MainView: View {
         }
         .onAppear {
             WindowOpener.shared.openWindow = openWindow
+            if !settings.hasCompletedOnboarding { openWindow(id: WindowOpener.onboardingID) }
             #if DEBUG
             if let pane = UserDefaults.standard.string(forKey: "debug.settings").flatMap(SettingsPane.init) { route = .settings(pane) }
             if UserDefaults.standard.string(forKey: "debug.uninstall") != nil { route = .uninstaller }

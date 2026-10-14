@@ -14,6 +14,11 @@ struct GeneralPane: View {
 
             Section("Startup") {
                 LaunchAtLogin.Toggle("Launch at login")
+                LabeledContent("Welcome tour") {
+                    Button("Show Welcome") { WindowOpener.shared.show(id: WindowOpener.onboardingID) }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.capsule)
+                }
             }
 
             Section {
