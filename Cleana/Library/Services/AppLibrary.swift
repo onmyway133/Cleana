@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// Lists the apps a user can uninstall.
 nonisolated enum AppLibrary {
@@ -43,15 +44,42 @@ nonisolated enum AppLibrary {
             ?? url.deletingPathExtension().lastPathComponent
         let receipt = url.appending(path: "Contents/_MASReceipt/receipt")
         let lastUsed = (try? url.resourceValues(forKeys: [.contentAccessDateKey]))?.contentAccessDate
+        let owner = (try? FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false)))?[.ownerAccountID] as? NSNumber
+        let signing = signingInfo(url)
         return InstalledApp(
             url: url,
             name: name,
             bundleID: bundleID,
             version: info["CFBundleShortVersionString"] as? String,
             isAppStore: FileManager.default.fileExists(atPath: receipt.path(percentEncoded: false)),
-            size: nil,
+            isRootOwned: owner?.intValue == 0,
+            teamID: signing.teamID,
+            appGroups: signing.appGroups,
+            embeddedIDs: embeddedIDs(url),
             lastUsed: lastUsed
         )
+    }
+
+    /// Team id and app groups from the code signature. `kSecCSSigningInformation` returns both (checked on signed apps).
+    static func signingInfo(_ url: URL) -> (teamID: String?, appGroups: [String]) {
+        var code: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code else { return (nil, []) }
+        var info: CFDictionary?
+        guard SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+              let dict = info as? [String: Any] else { return (nil, []) }
+        let entitlements = dict[kSecCodeInfoEntitlementsDict as String] as? [String: Any]
+        let groups = entitlements?["com.apple.security.application-groups"] as? [String] ?? []
+        return (dict[kSecCodeInfoTeamIdentifier as String] as? String, groups)
+    }
+
+    /// Bundle ids of app extensions, XPC services, and login items, skipping the shared Sparkle updater.
+    static func embeddedIDs(_ url: URL) -> [String] {
+        let folders = ["Contents/PlugIns", "Contents/XPCServices", "Contents/Library/LoginItems", "Contents/Library/LaunchServices"]
+        let ids = folders.flatMap { folder -> [String] in
+            let children = (try? FileManager.default.contentsOfDirectory(at: url.appending(path: folder), includingPropertiesForKeys: nil)) ?? []
+            return children.compactMap { Bundle(url: $0)?.bundleIdentifier }
+        }
+        return Array(Set(ids.filter { !$0.hasPrefix("org.sparkle-project.") })).sorted()
     }
 
     /// Apple's own apps and Cleana itself are never offered for removal.
