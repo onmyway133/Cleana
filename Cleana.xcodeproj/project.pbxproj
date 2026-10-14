@@ -358,11 +358,11 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					1C9065C16C9DC64B86A05D92 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = CXRV6N3QK4;
 						ProvisioningStyle = Automatic;
 					};
 					54B5E3E919592F95E1F9F266 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = CXRV6N3QK4;
 					};
 				};
 			};
@@ -499,7 +499,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = CXRV6N3QK4;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -566,7 +566,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = CXRV6N3QK4;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -607,7 +607,7 @@
 					"@executable_path/../Frameworks",
 				);
 				OTHER_SWIFT_FLAGS = "-DSTANDALONE";
-				PRODUCT_BUNDLE_IDENTIFIER = com.onmyway133.Cleana;
+				PRODUCT_BUNDLE_IDENTIFIER = com.indiegoodies.MacCleaner;
 				PRODUCT_NAME = Cleana;
 				SDKROOT = macosx;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -625,7 +625,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.onmyway133.CleanaTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.indiegoodies.MacCleanerTests;
 				SDKROOT = macosx;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Cleana.app/Contents/MacOS/Cleana";
 			};
@@ -648,7 +648,7 @@
 					"@executable_path/../Frameworks",
 				);
 				OTHER_SWIFT_FLAGS = "-DSTANDALONE";
-				PRODUCT_BUNDLE_IDENTIFIER = com.onmyway133.Cleana;
+				PRODUCT_BUNDLE_IDENTIFIER = com.indiegoodies.MacCleaner;
 				PRODUCT_NAME = Cleana;
 				SDKROOT = macosx;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -666,7 +666,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.onmyway133.CleanaTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.indiegoodies.MacCleanerTests;
 				SDKROOT = macosx;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Cleana.app/Contents/MacOS/Cleana";
 			};
