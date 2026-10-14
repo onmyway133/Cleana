@@ -6,15 +6,8 @@
     {
       "layers" : [
         {
-          "image-name" : "stars.png",
-          "name" : "stars",
-          "position" : {
-            "scale" : 1.8,
-            "translation-in-points" : [
-              0,
-              0
-            ]
-          }
+          "image-name" : "ChatGPT Image Oct 14, 2026, 11_30_31 AM.png",
+          "name" : "ChatGPT Image Oct 14, 2026, 11_30_31 AM"
         }
       ],
       "shadow" : {
