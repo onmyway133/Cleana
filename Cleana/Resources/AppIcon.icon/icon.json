@@ -1,11 +1,27 @@
 {
   "fill" : {
-    "solid" : "extended-gray:1.00000,1.00000"
+    "linear-gradient" : [
+      "extended-srgb:0.00000,0.75294,0.90980,1.00000",
+      "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+    ],
+    "orientation" : {
+      "start" : {
+        "x" : 0.5,
+        "y" : 1
+      },
+      "stop" : {
+        "x" : 0.5,
+        "y" : 0
+      }
+    }
   },
   "groups" : [
     {
       "layers" : [
         {
+          "blend-mode" : "normal",
+          "glass" : false,
+          "hidden" : false,
           "image-name" : "ChatGPT Image Oct 14, 2026, 12_07_23 PM.png",
           "name" : "ChatGPT Image Oct 14, 2026, 12_07_23 PM",
           "position" : {
