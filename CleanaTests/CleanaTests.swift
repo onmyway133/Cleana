@@ -124,3 +124,57 @@ struct RemovalTests {
         #expect(!fm.fileExists(atPath: target.path(percentEncoded: false)))
     }
 }
+
+struct LeftoverFinderTests {
+    let fm = FileManager.default
+
+    func app(_ id: String, name: String, team: String? = "TEAM123", groups: [String] = []) -> InstalledApp {
+        InstalledApp(
+            url: URL(filePath: "/Applications/\(name).app"), name: name, bundleID: id, version: "1",
+            isAppStore: false, isRootOwned: false, teamID: team, appGroups: groups, embeddedIDs: []
+        )
+    }
+
+    @Test func matchingRules() {
+        #expect(LeftoverFinder.matches("com.foo.app", id: "com.foo.app"))
+        #expect(LeftoverFinder.matches("com.foo.app.helper", id: "com.foo.app"))
+        #expect(LeftoverFinder.matches("team123.com.foo.app", id: "com.foo.app"))
+        #expect(!LeftoverFinder.matches("com.foo.application", id: "com.foo.app"))
+        #expect(LeftoverFinder.isReverseDNS("com.foo-bar.App"))
+        #expect(!LeftoverFinder.isReverseDNS("Notes"))
+        #expect(LeftoverFinder.matchableName("Notes") == nil)
+        #expect(LeftoverFinder.matchableName("Obsidian") == "obsidian")
+    }
+
+    @Test func findsExactLeftoversOnly() throws {
+        let home = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: home) }
+        func make(_ path: String) throws { try fm.createDirectory(at: home.appending(path: path), withIntermediateDirectories: true) }
+        func touch(_ path: String) { fm.createFile(atPath: home.appending(path: path).path(percentEncoded: false), contents: Data()) }
+
+        try make("Library/Application Support/com.acme.Writer")
+        try make("Library/Application Support/Writerly")              // other app's folder, longer name
+        try make("Library/Application Support/Writer Pro")            // name match for the app below
+        try make("Library/Caches/com.acme.Writer.ShipIt")
+        try make("Library/Caches/com.acme.Writer.beta")               // belongs to the installed beta
+        try make("Library/Caches/com.acme.Writerly")                   // no dot boundary
+        try make("Library/Preferences/ByHost")
+        touch("Library/Preferences/com.acme.Writer.plist")
+        touch("Library/Preferences/ByHost/com.acme.Writer.1234-ABCD.plist")
+        try make("Library/Group Containers/group.com.acme.shared")    // also claimed by the beta
+        try make("Library/Group Containers/group.com.acme.writer")
+
+        let writer = app("com.acme.Writer", name: "Writer Pro", groups: ["group.com.acme.writer", "group.com.acme.shared"])
+        let beta = app("com.acme.Writer.beta", name: "Writer Beta", groups: ["group.com.acme.shared"])
+        let finder = LeftoverFinder(home: home, systemLibrary: nil, darwinFolders: [])
+        let found = finder.find(writer, otherApps: [beta])
+        let names = Set(found.map(\.url.lastPathComponent))
+
+        #expect(names == [
+            "com.acme.Writer", "Writer Pro", "com.acme.Writer.ShipIt", "com.acme.Writer.plist",
+            "com.acme.Writer.1234-ABCD.plist", "group.com.acme.writer",
+        ])
+        #expect(found.first { $0.url.lastPathComponent == "Writer Pro" }?.reason == .name)
+        #expect(found.first { $0.url.lastPathComponent == "group.com.acme.writer" }?.reason == .appGroup)
+    }
+}
