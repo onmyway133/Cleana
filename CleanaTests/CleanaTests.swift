@@ -59,14 +59,32 @@ struct SimulatorListTests {
     }
 }
 
-struct ScannerTests {
-    @Test func findsTopLevelNodeModulesOnly() throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: root) }
-        try FileManager.default.createDirectory(at: root.appending(path: "web/node_modules/dep/node_modules"), withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: root.appending(path: "api/node_modules"), withIntermediateDirectories: true)
+struct ProjectIndexTests {
+    @Test func findsArtifactsOnlyNextToMarkers() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        func make(_ path: String) throws { try fm.createDirectory(at: root.appending(path: path), withIntermediateDirectories: true) }
+        func touch(_ path: String) { fm.createFile(atPath: root.appending(path: path).path(percentEncoded: false), contents: Data()) }
 
-        let found = Scanner(home: root, projectRoots: [root]).findFolders(named: ["node_modules"])
-        #expect(Set(found.map { $0.deletingLastPathComponent().lastPathComponent }) == ["web", "api"])
+        try make("web/node_modules/dep/node_modules")
+        touch("web/package.json")
+        try make("rust/target")
+        touch("rust/Cargo.toml")
+        try make("notes/target")          // no marker: must be left alone
+        try make("dotnet/bin")
+        touch("dotnet/App.csproj")
+
+        let node = ProjectRule(markers: ["package.json"], folders: ["node_modules"])
+        let cargo = ProjectRule(markers: ["Cargo.toml"], folders: ["target"])
+        let dotnet = ProjectRule(markers: ["*.csproj"], folders: ["bin", "obj"])
+        let index = await ProjectIndex.build(roots: [root], rules: [node, cargo, dotnet])
+
+        func projects(_ rule: ProjectRule) -> [String] {
+            index.artifacts(for: [rule]).map { $0.deletingLastPathComponent().lastPathComponent }
+        }
+        #expect(projects(node) == ["web"])
+        #expect(projects(cargo) == ["rust"])
+        #expect(projects(dotnet) == ["dotnet"])
     }
 }

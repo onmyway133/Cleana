@@ -37,8 +37,8 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         case grandchildren(String, excluding: Set<String> = [])
         /// Each of these paths (relative to home) is one item if it exists.
         case paths([String])
-        /// Folders with one of these names found under the project folders, like `node_modules`.
-        case projectFolders([String])
+        /// Build output and dependency folders inside projects under the user's project folders.
+        case projectArtifacts([ProjectRule])
         /// Simulators from `simctl`, either the ones the installed Xcode no longer supports or the usable ones.
         case simulators(available: Bool)
     }

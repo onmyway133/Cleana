@@ -4,6 +4,14 @@ import Foundation
 nonisolated enum Catalog {
     static let targets: [CleanTarget] = xcode + javascript + ai + packages + system
 
+    /// Every project rule, so one walk over the project folders serves all targets.
+    static var projectRules: [ProjectRule] {
+        targets.flatMap { target -> [ProjectRule] in
+            if case let .projectArtifacts(rules) = target.source { return rules }
+            return []
+        }
+    }
+
     static func targets(in category: CleanCategory) -> [CleanTarget] {
         targets.filter { $0.category == category }
     }
@@ -73,14 +81,14 @@ nonisolated enum Catalog {
             id: "js.nodeModules", category: .javascript,
             title: "node_modules", subtitle: "Dependencies of projects untouched for 30 days",
             symbol: .shippingboxFill,
-            source: .projectFolders(["node_modules"]),
+            source: .projectArtifacts([ProjectRule(markers: ["package.json"], folders: ["node_modules"])]),
             preselect: .staleAfter(days: 30)
         ),
         CleanTarget(
             id: "js.buildCaches", category: .javascript,
-            title: "Build Caches", subtitle: "Next.js and Turborepo output in projects",
+            title: "Build Caches", subtitle: "Next.js, Nuxt, SvelteKit, Turborepo and Parcel output",
             symbol: .boltFill,
-            source: .projectFolders([".next", ".turbo"]),
+            source: .projectArtifacts([ProjectRule(markers: ["package.json"], folders: [".next", ".turbo", ".nuxt", ".svelte-kit", ".parcel-cache", ".angular"])]),
             preselect: .staleAfter(days: 30)
         ),
         CleanTarget(

@@ -13,6 +13,7 @@ final class CleanStore {
     var selection: Set<URL> = []
     private(set) var lastScanDate: Date?
     private var work: Task<Void, Never>?
+    private var projectsWork: Task<ProjectIndex, Never>?
 
     enum Phase: Equatable {
         case idle
@@ -75,7 +76,11 @@ final class CleanStore {
         progress = 0
         results = [:]
         selection = []
-        let scanner = Scanner(projectRoots: Settings.shared.projectRoots)
+        let roots = Settings.shared.projectRoots
+        let rules = Catalog.projectRules
+        let projects = Task { await ProjectIndex.build(roots: roots, rules: rules) }
+        projectsWork = projects
+        let scanner = Scanner(projects: projects)
         let targets = Catalog.targets
 
         work = Task {
@@ -101,6 +106,7 @@ final class CleanStore {
 
     func cancel() {
         work?.cancel()
+        projectsWork?.cancel()
         work = nil
         statusText = ""
         phase = hasResults ? .scanned : .idle

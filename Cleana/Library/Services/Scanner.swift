@@ -3,11 +3,12 @@ import Foundation
 /// Finds the items for each cleaning target. Runs off the main actor.
 nonisolated struct Scanner: Sendable {
     let home: URL
-    let projectRoots: [URL]
+    /// Shared walk over the project folders, started once per scan.
+    let projects: Task<ProjectIndex, Never>
 
-    init(home: URL = FileManager.default.homeDirectoryForCurrentUser, projectRoots: [URL]) {
+    init(home: URL = FileManager.default.homeDirectoryForCurrentUser, projects: Task<ProjectIndex, Never>) {
         self.home = home
-        self.projectRoots = projectRoots
+        self.projects = projects
     }
 
     @concurrent
@@ -25,8 +26,10 @@ nonisolated struct Scanner: Sendable {
         case let .paths(paths):
             let urls = paths.map { home.appending(path: $0) }.filter(exists)
             items = await measure(urls)
-        case let .projectFolders(names):
-            items = await measure(findFolders(named: Set(names)), detail: { $0.deletingLastPathComponent().path(percentEncoded: false).abbreviatingHome(home) })
+        case let .projectArtifacts(rules):
+            let urls = await projects.value.artifacts(for: rules)
+            let home = home
+            items = await measure(urls, detail: { $0.deletingLastPathComponent().path(percentEncoded: false).abbreviatingHome(home) })
         case let .simulators(available):
             items = await simulators(available: available)
         }
@@ -60,44 +63,6 @@ nonisolated struct Scanner: Sendable {
 
     private func exists(_ url: URL) -> Bool {
         FileManager.default.fileExists(atPath: url.path(percentEncoded: false))
-    }
-
-    // MARK: - Project folders
-
-    /// Folders to never descend into while looking for `node_modules` and friends.
-    /// Hidden folders are skipped too, unless they are what we're looking for (`.next`).
-    static let skippedFolderNames: Set<String> = [
-        "Library", "Applications", "Pictures", "Music", "Movies",
-        "build", "DerivedData", "SourcePackages", "Pods", "Carthage", "vendor", "target", "__pycache__", "venv",
-    ]
-
-    /// Walks the project roots and returns the top-most folders matching `names`, skipping nested ones.
-    func findFolders(named names: Set<String>) -> [URL] {
-        var found: [URL] = []
-        var seen = Set<String>()
-        for root in projectRoots where exists(root) {
-            guard let enumerator = FileManager.default.enumerator(
-                at: root,
-                includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey],
-                options: [.skipsPackageDescendants],
-                errorHandler: { _, _ in true }
-            ) else { continue }
-
-            for case let url as URL in enumerator {
-                if Task.isCancelled { return found }
-                let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-                guard values?.isDirectory == true, values?.isSymbolicLink != true else { continue }
-                let name = url.lastPathComponent
-                if names.contains(name) {
-                    let path = url.standardizedFileURL.path(percentEncoded: false)
-                    if seen.insert(path).inserted { found.append(url) }
-                    enumerator.skipDescendants()
-                } else if name.hasPrefix(".") || Self.skippedFolderNames.contains(name) || enumerator.level > 8 {
-                    enumerator.skipDescendants()
-                }
-            }
-        }
-        return found
     }
 
     // MARK: - Simulators
