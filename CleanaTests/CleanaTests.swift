@@ -16,6 +16,8 @@ struct SafetyTests {
         #expect(!Safety.isRemovable(URL(filePath: "/System/Library"), home: home))
         #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/Library/Caches"), home: home))
         #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/.claude/settings.json"), home: home))
+        #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/.claude/projects/-Users-dev-app/memory"), home: home))
+        #expect(Safety.isRemovable(URL(filePath: "/Users/dev/.claude/projects/-Users-dev-app/abc.jsonl"), home: home))
     }
 }
 

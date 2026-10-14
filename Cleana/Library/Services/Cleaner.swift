@@ -66,6 +66,7 @@ nonisolated enum Safety {
         guard path.hasPrefix(homePath + "/") else { return false }
         let relative = String(path.dropFirst(homePath.count + 1))
         guard !relative.isEmpty, !relative.split(separator: "/").contains("..") else { return false }
+        if relative.hasPrefix(".claude/projects/"), relative.split(separator: "/").contains("memory") { return false }
         return !protectedPaths.contains(relative)
     }
 }
