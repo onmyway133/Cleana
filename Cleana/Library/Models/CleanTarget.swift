@@ -1,0 +1,69 @@
+import Foundation
+import SFSafeSymbols
+
+/// One kind of junk Cleana knows how to find, like "Derived Data".
+nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
+    let id: String
+    let category: CleanCategory
+    let title: String
+    let subtitle: String
+    let symbol: SFSymbol
+    let source: Source
+    /// Which found items start out selected after a scan.
+    let preselect: Preselect
+
+    init(
+        id: String,
+        category: CleanCategory,
+        title: String,
+        subtitle: String,
+        symbol: SFSymbol,
+        source: Source,
+        preselect: Preselect = .all
+    ) {
+        self.id = id
+        self.category = category
+        self.title = title
+        self.subtitle = subtitle
+        self.symbol = symbol
+        self.source = source
+        self.preselect = preselect
+    }
+
+    enum Source: Hashable, Sendable {
+        /// Every direct child of these folders (relative to home) is one item, except `excluding` names.
+        case contents([String], excluding: Set<String> = [])
+        /// Every child of every child of this folder is one item, like sessions inside project folders.
+        case grandchildren(String, excluding: Set<String> = [])
+        /// Each of these paths (relative to home) is one item if it exists.
+        case paths([String])
+        /// Folders with one of these names found under the project folders, like `node_modules`.
+        case projectFolders([String])
+        /// Simulators that `simctl` reports as unavailable.
+        case unavailableSimulators
+    }
+
+    enum Preselect: Hashable, Sendable {
+        case all
+        case none
+        /// Items untouched for at least this many days.
+        case staleAfter(days: Int)
+        /// Everything except the most recently modified item, like older device support versions.
+        case allButNewest
+    }
+
+    /// The items of `items` this target selects after a scan.
+    func preselected(_ items: [ScanItem], now: Date) -> Set<URL> {
+        switch preselect {
+        case .all:
+            return Set(items.map(\.url))
+        case .none:
+            return []
+        case let .staleAfter(days):
+            return Set(items.filter { $0.isStale(afterDays: days, now: now) }.map(\.url))
+        case .allButNewest:
+            let newest = items.max { ($0.lastModified ?? .distantPast) < ($1.lastModified ?? .distantPast) }
+            return Set(items.filter { $0.url != newest?.url }.map(\.url))
+        }
+    }
+}

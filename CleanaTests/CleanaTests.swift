@@ -1,8 +1,68 @@
+import Foundation
 import Testing
 @testable import Cleana
 
-struct CleanaTests {
-    @Test func placeholder() {
-        #expect(true)
+struct SafetyTests {
+    let home = URL(filePath: "/Users/dev")
+
+    @Test func allowsItemsInsideHome() {
+        #expect(Safety.isRemovable(URL(filePath: "/Users/dev/Library/Developer/Xcode/DerivedData/App-abc"), home: home))
+        #expect(Safety.isRemovable(URL(filePath: "/Users/dev/Projects/web/node_modules"), home: home))
+    }
+
+    @Test func rejectsHomeOutsideAndProtected() {
+        #expect(!Safety.isRemovable(home, home: home))
+        #expect(!Safety.isRemovable(URL(filePath: "/Users/devil/x"), home: home))
+        #expect(!Safety.isRemovable(URL(filePath: "/System/Library"), home: home))
+        #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/Library/Caches"), home: home))
+        #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/.claude/settings.json"), home: home))
+    }
+}
+
+struct PreselectTests {
+    let now = Date(timeIntervalSince1970: 100 * 86_400)
+
+    func item(_ name: String, day: Double) -> ScanItem {
+        ScanItem(url: URL(filePath: "/\(name)"), size: 1, lastModified: Date(timeIntervalSince1970: day * 86_400))
+    }
+
+    func target(_ preselect: CleanTarget.Preselect) -> CleanTarget {
+        CleanTarget(id: "t", category: .xcode, title: "", subtitle: "", symbol: .trash, source: .paths([]), preselect: preselect)
+    }
+
+    @Test func staleAfterDays() {
+        let items = [item("old", day: 60), item("fresh", day: 95)]
+        #expect(target(.staleAfter(days: 30)).preselected(items, now: now) == [URL(filePath: "/old")])
+        #expect(target(.none).preselected(items, now: now).isEmpty)
+        #expect(target(.all).preselected(items, now: now).count == 2)
+    }
+
+    @Test func allButNewestKeepsLatest() {
+        let items = [item("17.0", day: 10), item("18.0", day: 90), item("17.5", day: 50)]
+        #expect(target(.allButNewest).preselected(items, now: now) == [URL(filePath: "/17.0"), URL(filePath: "/17.5")])
+    }
+}
+
+struct SimulatorListTests {
+    @Test func parsesUnavailableDevices() {
+        let json = """
+        {"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-17-2":[
+          {"udid":"A","name":"iPhone 15","isAvailable":false},
+          {"udid":"B","name":"iPhone 16","isAvailable":true}]}}
+        """
+        let devices = SimulatorList.unavailableDevices(from: Data(json.utf8))
+        #expect(devices == [.init(udid: "A", name: "iPhone 15", runtime: "iOS 17.2")])
+    }
+}
+
+struct ScannerTests {
+    @Test func findsTopLevelNodeModulesOnly() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root.appending(path: "web/node_modules/dep/node_modules"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: root.appending(path: "api/node_modules"), withIntermediateDirectories: true)
+
+        let found = Scanner(home: root, projectRoots: [root]).findFolders(named: ["node_modules"])
+        #expect(Set(found.map { $0.deletingLastPathComponent().lastPathComponent }) == ["web", "api"])
     }
 }
