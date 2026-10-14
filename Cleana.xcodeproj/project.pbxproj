@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0B4A32A3A5C86B1F25B1F74E /* Route.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C83828600B9F53DB25468F0 /* Route.swift */; };
+		11FE7E88FC73DA85D80171FD /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 031B7FD920E1DD7860967408 /* AppIcon.icon */; };
 		15596EB8EEF35C8CA870922F /* TargetCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B2CBF52DE88D157C4BA3A4 /* TargetCard.swift */; };
 		1F1505A707799A143D4718AF /* AboutPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7AA4F20A8F7850368B1D7A3 /* AboutPane.swift */; };
 		2647A4EF53942AC5B1730C9B /* DiskUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69A7961F2119502EEDC2E82 /* DiskUsage.swift */; };
@@ -59,6 +60,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		031B7FD920E1DD7860967408 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		13CF8D8AE143D61964AD41EF /* Cleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cleaner.swift; sourceTree = "<group>"; };
 		2094D8CF2E9B75674A795D23 /* SparkleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparkleService.swift; sourceTree = "<group>"; };
 		2287A33D515F8CDFED8D7961 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -282,6 +284,7 @@
 		E0EA70790030C440358BA297 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				031B7FD920E1DD7860967408 /* AppIcon.icon */,
 				2287A33D515F8CDFED8D7961 /* Assets.xcassets */,
 			);
 			path = Resources;
@@ -397,6 +400,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				11FE7E88FC73DA85D80171FD /* AppIcon.icon in Resources */,
 				8DCA3DC5480656AD08CFA763 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
