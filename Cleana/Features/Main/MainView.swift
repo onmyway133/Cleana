@@ -6,6 +6,8 @@ struct MainView: View {
     @State private var route: Route? = .scan
     @State private var confirmsClean = false
     @ObservedObject private var settings: Settings = .shared
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         NavigationSplitView {
@@ -19,6 +21,12 @@ struct MainView: View {
             Button(settings.deletesPermanently ? "Delete" : "Move to Trash", role: .destructive) { store.clean() }
         } message: {
             Text(settings.deletesPermanently ? "This can't be undone." : "You can put things back from the Trash. Space is freed when the Trash is emptied.")
+        }
+        .onAppear {
+            WindowOpener.shared.openWindow = openWindow
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "debug.openSettings") { openSettings() }
+            #endif
         }
         .focusedSceneValue(\.mainActions, MainActions(route: $route, requestClean: requestClean))
     }

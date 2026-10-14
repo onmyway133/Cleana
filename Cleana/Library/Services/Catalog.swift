@@ -37,7 +37,7 @@ nonisolated enum Catalog {
         CleanTarget(
             id: "xcode.unusedSimulators", category: .xcode,
             title: "Unused Simulators", subtitle: "Simulators not booted for 90 days, with their apps and data",
-            symbol: .ipadAndIphone,
+            symbol: .ipadLandscapeAndIphone,
             source: .simulators(available: true),
             preselect: .staleAfter(days: 90)
         ),
@@ -56,7 +56,7 @@ nonisolated enum Catalog {
         CleanTarget(
             id: "xcode.caches", category: .xcode,
             title: "Xcode Caches", subtitle: "Caches and documentation for older Xcode versions",
-            symbol: .clockArrowCirclepath,
+            symbol: .clockArrowTriangleheadCounterclockwiseRotate90,
             source: .paths(["Library/Caches/com.apple.dt.Xcode", "Library/Caches/com.apple.dt.xcodebuild", "Library/Developer/Xcode/DocumentationCache"])
         ),
         CleanTarget(
@@ -108,7 +108,7 @@ nonisolated enum Catalog {
         CleanTarget(
             id: "ai.claudeScratch", category: .ai,
             title: "Claude Code Scratch", subtitle: "Checkpoints, debug logs, snapshots, paste and image caches",
-            symbol: .terminalFill,
+            symbol: .appleTerminalFill,
             source: .contents([
                 ".claude/file-history", ".claude/debug", ".claude/paste-cache", ".claude/shell-snapshots",
                 ".claude/session-env", ".claude/todos", ".claude/statsig", ".claude/logs", ".claude/cache",
@@ -165,7 +165,7 @@ nonisolated enum Catalog {
         CleanTarget(
             id: "system.logs", category: .system,
             title: "Logs", subtitle: "App logs older than 30 days, crash reports are kept",
-            symbol: .docTextFill,
+            symbol: .textDocumentFill,
             source: .contents(["Library/Logs"], excluding: ["DiagnosticReports"]),
             preselect: .staleAfter(days: 30)
         ),

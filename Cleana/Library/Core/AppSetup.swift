@@ -1,4 +1,5 @@
 import Foundation
+import KeyboardShortcuts
 
 /// One-time launch work: updater, global shortcuts.
 @MainActor
@@ -8,6 +9,10 @@ enum AppSetup {
     static func run() async {
         guard !didRun else { return }
         didRun = true
+
+        KeyboardShortcuts.onKeyDown(for: .showMainWindow) {
+            WindowOpener.shared.showMain()
+        }
 
         #if STANDALONE
         SparkleService.shared.setup()
