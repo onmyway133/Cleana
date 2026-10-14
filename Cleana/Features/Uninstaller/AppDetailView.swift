@@ -13,7 +13,10 @@ struct AppDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header(app)
-                    if store.leftovers.contains(where: \.needsFullDiskAccess) {
+                    if store.isUninstalling {
+                        uninstallBanner(app)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    } else if store.leftovers.contains(where: \.needsFullDiskAccess) {
                         accessBanner
                     }
                     if store.isLoadingLeftovers {
@@ -29,6 +32,7 @@ struct AppDetailView: View {
                 .padding(24)
                 .frame(maxWidth: 820)
                 .frame(maxWidth: .infinity)
+                .animation(.smooth, value: store.isUninstalling)
             }
             .confirmationDialog("Uninstall \(app.name)?", isPresented: $confirmsUninstall) {
                 Button("Uninstall", role: .destructive) { store.uninstall() }
@@ -57,11 +61,7 @@ struct AppDetailView: View {
             Button {
                 confirmsUninstall = true
             } label: {
-                if store.isUninstalling {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Label("Uninstall \(store.selectedSize.byteText)", systemSymbol: .xmarkBinFill)
-                }
+                Label(store.isUninstalling ? "Uninstalling…" : "Uninstall \(store.selectedSize.byteText)", systemSymbol: .xmarkBinFill)
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
@@ -69,6 +69,40 @@ struct AppDetailView: View {
             .tint(.red)
             .disabled(store.selectedLeftovers.isEmpty || store.isUninstalling || store.isLoadingLeftovers)
         }
+    }
+
+    private func uninstallBanner(_ app: InstalledApp) -> some View {
+        let canStop = !store.isStopping && store.stage.map { if case .waitingForAdmin = $0 { false } else { true } } ?? true
+        return ProgressBanner(
+            title: bannerTitle(app),
+            detail: bannerDetail,
+            fraction: bannerFraction,
+            sizeText: store.freedSoFar > 0 ? "\(store.freedSoFar.byteText) moved" : nil,
+            stop: canStop ? { store.stopUninstall() } : nil
+        )
+    }
+
+    private func bannerTitle(_ app: InstalledApp) -> String {
+        if store.isStopping { return "Stopping…" }
+        switch store.stage {
+        case .quitting, nil: return "Quitting \(app.name)…"
+        case let .trashing(done, total, _): return "Moving \(done + 1) of \(total) to the Trash"
+        case let .waitingForAdmin(count): return "Waiting for administrator password"
+            + (count == 1 ? "" : " to move \(count) items")
+        }
+    }
+
+    private var bannerDetail: String {
+        switch store.stage {
+        case .quitting, nil: "Cleana waits a few seconds for it to close."
+        case let .trashing(_, _, current): current.url.path(percentEncoded: false).abbreviatingHome(FileManager.default.homeDirectoryForCurrentUser)
+        case .waitingForAdmin: "Some items are owned by the system."
+        }
+    }
+
+    private var bannerFraction: Double? {
+        if case let .trashing(done, total, _) = store.stage, total > 0 { return Double(done) / Double(total) }
+        return nil
     }
 
     private var accessBanner: some View {
@@ -102,7 +136,7 @@ private struct OutcomeView: View {
     var body: some View {
         VStack(spacing: 18) {
             OrbView(mode: .done, size: 160)
-            Text("\(outcome.appName) uninstalled").font(.title.weight(.bold))
+            Text(outcome.wasStopped ? "Uninstall of \(outcome.appName) stopped" : "\(outcome.appName) uninstalled").font(.title.weight(.bold))
             Text("\(outcome.freed.byteText) moved to the Trash.")
                 .foregroundStyle(.secondary)
             if !outcome.failures.isEmpty {

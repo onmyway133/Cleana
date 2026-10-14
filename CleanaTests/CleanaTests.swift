@@ -222,11 +222,42 @@ struct UninstallTests {
             Leftover(url: appURL, kind: .app, reason: .app, size: 1, needsAdmin: false, needsFullDiskAccess: false),
             Leftover(url: caches.appending(path: "com.example.fake"), kind: .caches, reason: .bundleID, size: 1, needsAdmin: false, needsFullDiskAccess: false),
         ]
-        let outcome = await AppUninstaller().uninstall(app, items: items, allowedFolders: [caches])
+        var stages: [AppUninstaller.Stage] = []
+        var removed: [Leftover] = []
+        let outcome = await AppUninstaller().uninstall(
+            app, items: items, allowedFolders: [caches],
+            report: { stages.append($0) }, removed: { removed.append($0) }
+        )
         #expect(outcome.failures.isEmpty)
         #expect(outcome.removed.count == 2)
+        #expect(!outcome.wasStopped)
+        #expect(stages == [.quitting, .trashing(done: 0, total: 2, current: items[0]), .trashing(done: 1, total: 2, current: items[1])])
+        #expect(removed == items)
         #expect(!fm.fileExists(atPath: appURL.path(percentEncoded: false)))
         #expect(!fm.fileExists(atPath: caches.appending(path: "com.example.fake").path(percentEncoded: false)))
+    }
+
+    @Test func stoppingLeavesUntriedItemsInPlace() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        let caches = root.appending(path: "Library/Caches")
+        let cache = caches.appending(path: "com.example.fake")
+        try fm.createDirectory(at: cache, withIntermediateDirectories: true)
+        let app = InstalledApp(
+            url: root.appending(path: "Applications/Fake.app"), name: "Fake", bundleID: "com.example.fake", version: nil,
+            isAppStore: false, isRootOwned: false, teamID: nil, appGroups: [], embeddedIDs: []
+        )
+        let items = [Leftover(url: cache, kind: .caches, reason: .bundleID, size: 1, needsAdmin: false, needsFullDiskAccess: false)]
+
+        let outcome = await Task { @MainActor in
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await AppUninstaller().uninstall(app, items: items, allowedFolders: [caches])
+        }.value
+        #expect(outcome.wasStopped)
+        #expect(outcome.removed.isEmpty)
+        #expect(outcome.failures.isEmpty)
+        #expect(fm.fileExists(atPath: cache.path(percentEncoded: false)))
     }
 
     @Test func quotesShellPaths() {

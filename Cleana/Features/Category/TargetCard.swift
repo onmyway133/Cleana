@@ -17,7 +17,9 @@ struct TargetCard: View {
                 Divider().padding(.horizontal, 14)
                 LazyVStack(spacing: 2) {
                     ForEach(items) { item in
-                        ItemRow(item: item, isSelected: store.isSelected(item)) { store.toggle(item) }
+                        ItemRow(item: item, isSelected: store.isSelected(item), isRemoving: store.cleaning?.current?.url == item.url) { store.toggle(item) }
+                            .disabled(store.phase == .cleaning)
+                            .transition(.opacity.combined(with: .move(edge: .leading)))
                     }
                 }
                 .padding(8)
@@ -32,7 +34,7 @@ struct TargetCard: View {
             Toggle(isOn: selectAll) { EmptyView() }
                 .toggleStyle(.checkbox)
                 .labelsHidden()
-                .disabled(items.isEmpty)
+                .disabled(items.isEmpty || store.phase == .cleaning)
                 .accessibilityLabel("Select all \(target.title)")
             Image(systemSymbol: target.symbol)
                 .tile(color: target.category.color, size: 30)

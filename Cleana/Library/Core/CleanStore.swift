@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 /// Owns scan results, selection, and the scan/clean lifecycle.
 @MainActor @Observable
@@ -12,6 +13,8 @@ final class CleanStore {
     private(set) var results: [CleanTarget.ID: TargetResult] = [:]
     var selection: Set<URL> = []
     private(set) var lastScanDate: Date?
+    /// Counts and bytes for the clean in progress, kept until the result is dismissed.
+    private(set) var cleaning: CleanProgress?
     private var work: Task<Void, Never>?
     private var projectsWork: Task<ProjectIndex, Never>?
 
@@ -23,6 +26,18 @@ final class CleanStore {
         case finished(freed: Int64, failures: [String])
 
         var isBusy: Bool { self == .scanning || self == .cleaning }
+    }
+
+    struct CleanProgress: Equatable {
+        let total: Int
+        let totalSize: Int64
+        var done = 0
+        var freed: Int64 = 0
+        /// The item being removed right now.
+        var current: ScanItem?
+        var wasStopped = false
+
+        var fraction: Double { total == 0 ? 0 : Double(done) / Double(total) }
     }
 
     // MARK: - Queries
@@ -87,6 +102,7 @@ final class CleanStore {
         guard !phase.isBusy, Plan.shared.allowsScan() else { return }
         work?.cancel()
         phase = .scanning
+        cleaning = nil
         progress = 0
         results = [:]
         selection = []
@@ -122,6 +138,12 @@ final class CleanStore {
     }
 
     func cancel() {
+        // The clean loop stops after the current item and reports what it removed.
+        if phase == .cleaning {
+            cleaning?.wasStopped = true
+            work?.cancel()
+            return
+        }
         work?.cancel()
         projectsWork?.cancel()
         work = nil
@@ -137,39 +159,43 @@ final class CleanStore {
         guard !items.isEmpty else { return }
         phase = .cleaning
         progress = 0
+        cleaning = CleanProgress(total: items.count, totalSize: items.reduce(0) { $0 + $1.size })
         let cleaner = Cleaner(deletesPermanently: Settings.shared.deletesPermanently)
 
         work = Task {
-            var freed: Int64 = 0
             var failures: [String] = []
-            var removed = Set<URL>()
-            for (index, item) in items.enumerated() {
+            for item in items {
                 if Task.isCancelled { break }
                 statusText = item.name
+                cleaning?.current = item
                 do {
                     try await cleaner.remove(item)
-                    freed += item.size
-                    removed.insert(item.url)
+                    cleaning?.freed += item.size
+                    // Drop it right away so the row leaves while the rest are still going.
+                    withAnimation(.smooth) { prune([item.url]) }
                 } catch {
                     failures.append("\(item.name): \(error.localizedDescription)")
                 }
-                progress = Double(index + 1) / Double(items.count)
+                cleaning?.done += 1
+                progress = cleaning?.fraction ?? 1
             }
-            prune(removed)
+            cleaning?.current = nil
             statusText = ""
-            phase = .finished(freed: freed, failures: failures)
+            phase = .finished(freed: cleaning?.freed ?? 0, failures: failures)
         }
     }
 
     /// Drops removed items from the results so the cards reflect what's left.
     private func prune(_ removed: Set<URL>) {
-        for (id, result) in results {
+        for (id, result) in results where result.items.contains(where: { removed.contains($0.url) }) {
             results[id] = TargetResult(target: result.target, items: result.items.filter { !removed.contains($0.url) })
         }
         selection.subtract(removed)
     }
 
     func dismissFinished() {
-        if case .finished = phase { phase = hasResults ? .scanned : .idle }
+        guard case .finished = phase else { return }
+        cleaning = nil
+        phase = hasResults ? .scanned : .idle
     }
 }

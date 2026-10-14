@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import SwiftUI
 
 /// Installed apps, the leftovers of the selected one, and the uninstall lifecycle.
 @MainActor @Observable
@@ -24,6 +25,11 @@ final class UninstallStore {
     var selection: Set<URL> = []
 
     private(set) var isUninstalling = false
+    /// The step the uninstall is on and how much it has freed, for the progress banner.
+    private(set) var stage: AppUninstaller.Stage?
+    private(set) var freedSoFar: Int64 = 0
+    private(set) var isStopping = false
+    private var uninstallTask: Task<Void, Never>?
     private(set) var lastOutcome: Outcome?
     private(set) var hasFullDiskAccess = FullDiskAccess.isGranted()
     private var leftoversTask: Task<Void, Never>?
@@ -32,6 +38,7 @@ final class UninstallStore {
         let appName: String
         let freed: Int64
         let failures: [AppUninstaller.Failure]
+        var wasStopped = false
     }
 
     var selectedApp: InstalledApp? { apps.first { $0.id == selectedAppID } }
@@ -145,10 +152,24 @@ final class UninstallStore {
         let items = selectedLeftovers
         guard !items.isEmpty else { return }
         isUninstalling = true
+        isStopping = false
+        freedSoFar = 0
         let finder = LeftoverFinder(home: FileManager.default.homeDirectoryForCurrentUser)
-        Task {
-            let outcome = await AppUninstaller().uninstall(app, items: items, allowedFolders: finder.allowedFolders)
-            lastOutcome = Outcome(appName: app.name, freed: outcome.freed, failures: outcome.failures)
+        uninstallTask = Task {
+            let outcome = await AppUninstaller().uninstall(
+                app, items: items, allowedFolders: finder.allowedFolders,
+                report: { stage = $0 },
+                removed: { item in
+                    freedSoFar += item.size
+                    withAnimation(.smooth) {
+                        leftovers.removeAll { $0.url == item.url }
+                        selection.remove(item.url)
+                    }
+                }
+            )
+            lastOutcome = Outcome(appName: app.name, freed: outcome.freed, failures: outcome.failures, wasStopped: outcome.wasStopped)
+            stage = nil
+            uninstallTask = nil
             isUninstalling = false
             if !FileManager.default.fileExists(atPath: app.url.path(percentEncoded: false)) {
                 apps.removeAll { $0.id == app.id }
@@ -157,6 +178,14 @@ final class UninstallStore {
                 loadLeftovers()
             }
         }
+    }
+
+    /// Stops before the next item. Not offered once the password prompt is up.
+    func stopUninstall() {
+        guard isUninstalling, !isStopping else { return }
+        if case .waitingForAdmin = stage { return }
+        isStopping = true
+        uninstallTask?.cancel()
     }
 
     func dismissOutcome() { lastOutcome = nil }

@@ -31,6 +31,8 @@ struct UninstallerView: View {
             }
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
+            // Switching apps mid-uninstall would show its progress on the wrong app.
+            .disabled(store.isUninstalling)
             .overlay {
                 if store.isLoadingApps { ProgressView() }
             }

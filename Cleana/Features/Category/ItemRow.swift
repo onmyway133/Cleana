@@ -6,6 +6,7 @@ import SwiftUI
 struct ItemRow: View {
     let item: ScanItem
     let isSelected: Bool
+    var isRemoving = false
     let toggle: () -> Void
     @State private var isHovered = false
 
@@ -24,7 +25,9 @@ struct ItemRow: View {
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             }
             Spacer(minLength: 8)
-            if isHovered {
+            if isRemoving {
+                ProgressView().controlSize(.small)
+            } else if isHovered {
                 Button { reveal() } label: { Image(systemSymbol: .magnifyingglass) }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)

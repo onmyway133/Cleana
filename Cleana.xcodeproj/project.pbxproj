@@ -65,6 +65,7 @@
 		D48B028ABE680A286FF14F53 /* UninstallStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C279EB93B9856030CB140A /* UninstallStore.swift */; };
 		DC54E01CDD7483008DD4A45A /* CleanaCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDBCF4C1C9D74295188A1D3E /* CleanaCommands.swift */; };
 		DD3F927CB88B6B9DE14C1AA5 /* Catalog+rustGo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EF154DBE5C944D13153F1D1 /* Catalog+rustGo.swift */; };
+		E6CFF798899F4E1290B23C55 /* ProgressBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38D97C6C0E1EAD0AEC523F0 /* ProgressBanner.swift */; };
 		EDD46C3FC59D3087CEEC538B /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7BB3CD583DC185A50B77ADC0 /* Sparkle */; };
 		EE82F9187EA3BEE48B0DBD11 /* CleanCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7096F25BFF3E507D48517D42 /* CleanCategory.swift */; };
 		EECAFD2D3F2804E613011C0C /* OrbView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC51E08A10D55F1E4723FEB9 /* OrbView.swift */; };
@@ -133,6 +134,7 @@
 		B69A7961F2119502EEDC2E82 /* DiskUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsage.swift; sourceTree = "<group>"; };
 		B8045E6B6F80516D5C3539A2 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		B82716E5EFBBE256548C181E /* Cleana.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Cleana.entitlements; sourceTree = "<group>"; };
+		C38D97C6C0E1EAD0AEC523F0 /* ProgressBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressBanner.swift; sourceTree = "<group>"; };
 		C73E2806BA016E67EF0B7F22 /* CleanTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanTarget.swift; sourceTree = "<group>"; };
 		C7BFCE20DB752E9804CBC4D3 /* KeyboardShortcuts+ext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardShortcuts+ext.swift"; sourceTree = "<group>"; };
 		CC6372E62998209346D46908 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
@@ -172,6 +174,7 @@
 			isa = PBXGroup;
 			children = (
 				F9190BC9031867A606DC1047 /* BorderedIcon.swift */,
+				C38D97C6C0E1EAD0AEC523F0 /* ProgressBanner.swift */,
 				22D1319B09B6CB56085C5C52 /* SizeBadge.swift */,
 			);
 			path = Views;
@@ -570,6 +573,7 @@
 				6591C9D5BC5B1345F0C7D778 /* PaywallView.swift in Sources */,
 				BDDDB82B3BD06B52BDB2D001 /* Plan.swift in Sources */,
 				A5C8F959A81092754AE115A5 /* PlanRow.swift in Sources */,
+				E6CFF798899F4E1290B23C55 /* ProgressBanner.swift in Sources */,
 				1901470E8E37E676FB53D8A3 /* ProjectIndex.swift in Sources */,
 				0B4A32A3A5C86B1F25B1F74E /* Route.swift in Sources */,
 				31AE067FA6779135BCE0E05B /* ScanItem.swift in Sources */,

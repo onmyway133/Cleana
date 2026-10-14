@@ -9,6 +9,8 @@ struct AppUninstaller {
     struct Outcome {
         var removed: [Leftover] = []
         var failures: [Failure] = []
+        /// Stopped before every item was tried. Items it didn't reach aren't failures.
+        var wasStopped = false
         var freed: Int64 { removed.reduce(0) { $0 + $1.size } }
     }
 
@@ -19,26 +21,45 @@ struct AppUninstaller {
         var id: URL { url }
     }
 
-    func uninstall(_ app: InstalledApp, items: [Leftover], allowedFolders: [URL]) async -> Outcome {
+    /// What the uninstall is doing, for the progress banner.
+    enum Stage: Equatable {
+        case quitting
+        case trashing(done: Int, total: Int, current: Leftover)
+        case waitingForAdmin(count: Int)
+    }
+
+    /// Checks for cancellation between items, and never once the password prompt is up.
+    func uninstall(
+        _ app: InstalledApp, items: [Leftover], allowedFolders: [URL],
+        report: (Stage) -> Void = { _ in }, removed: (Leftover) -> Void = { _ in }
+    ) async -> Outcome {
         var outcome = Outcome()
         let safe = items.filter { UninstallSafety.isRemovable($0.url, app: app, allowedFolders: allowedFolders) }
         outcome.failures += items.filter { !safe.contains($0) }.map { Failure(url: $0.url, reason: "Not in a known app data folder") }
 
+        report(.quitting)
         await quit(app)
 
-        var needsAdmin: [Leftover] = []
-        for item in safe {
-            if item.needsAdmin { needsAdmin.append(item); continue }
+        var needsAdmin = safe.filter(\.needsAdmin)
+        let trashable = safe.filter { !$0.needsAdmin }
+        for (index, item) in trashable.enumerated() {
+            if Task.isCancelled { outcome.wasStopped = true; return outcome }
+            report(.trashing(done: index, total: trashable.count, current: item))
             do {
                 if item.kind == .launchItems { await unloadUserAgent(item.url) }
                 try FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
                 outcome.removed.append(item)
+                removed(item)
             } catch {
                 needsAdmin.append(item)
             }
         }
 
         if !needsAdmin.isEmpty {
+            if Task.isCancelled { outcome.wasStopped = true; return outcome }
+            report(.waitingForAdmin(count: needsAdmin.count))
+            // The prompt blocks the main thread, so let the banner draw first.
+            try? await Task.sleep(for: .milliseconds(100))
             var message = ""
             do { try AdminBatch.moveToTrash(needsAdmin.map(\.url), label: app.name, home: home) } catch { message = error.localizedDescription }
             // Judge each item by whether it's gone, since the batch keeps going past failures.
@@ -47,6 +68,7 @@ struct AppUninstaller {
                     outcome.failures.append(Failure(url: item.url, reason: Self.reason(for: item.url, in: message)))
                 } else {
                     outcome.removed.append(item)
+                    removed(item)
                 }
             }
         }
@@ -71,6 +93,8 @@ struct AppUninstaller {
         running.forEach { $0.terminate() }
         for _ in 0..<25 where running.contains(where: { !$0.isTerminated }) {
             try? await Task.sleep(for: .milliseconds(200))
+            // Stopping must not fall through to force quitting.
+            if Task.isCancelled { return }
         }
         running.filter { !$0.isTerminated }.forEach { $0.forceTerminate() }
     }

@@ -21,17 +21,25 @@ struct LeftoverSection: View {
             .padding(.horizontal, 10)
             .padding(.top, 6)
             ForEach(items) { item in
-                LeftoverRow(item: item, isSelected: store.selection.contains(item.url)) { store.toggle(item) }
+                LeftoverRow(item: item, isSelected: store.selection.contains(item.url), isRemoving: isRemoving(item)) { store.toggle(item) }
+                    .disabled(store.isUninstalling)
+                    .transition(.opacity.combined(with: .move(edge: .leading)))
             }
         }
         .padding(8)
         .glassEffect(.regular, in: .rect(cornerRadius: 18))
+    }
+
+    private func isRemoving(_ item: Leftover) -> Bool {
+        if case let .trashing(_, _, current) = store.stage { return current.url == item.url }
+        return false
     }
 }
 
 struct LeftoverRow: View {
     let item: Leftover
     let isSelected: Bool
+    var isRemoving = false
     let toggle: () -> Void
     @State private var isHovered = false
 
@@ -54,6 +62,9 @@ struct LeftoverRow: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: 8)
+            if isRemoving {
+                ProgressView().controlSize(.small)
+            }
             badges
             Text(item.needsFullDiskAccess ? "—" : item.size.byteText)
                 .font(.callout)
