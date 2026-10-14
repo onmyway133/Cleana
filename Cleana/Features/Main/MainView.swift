@@ -7,7 +7,6 @@ struct MainView: View {
     @State private var confirmsClean = false
     @ObservedObject private var settings: Settings = .shared
     @Environment(\.openWindow) private var openWindow
-    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         NavigationSplitView {
@@ -25,7 +24,7 @@ struct MainView: View {
         .onAppear {
             WindowOpener.shared.openWindow = openWindow
             #if DEBUG
-            if UserDefaults.standard.bool(forKey: "debug.openSettings") { openSettings() }
+            if let pane = UserDefaults.standard.string(forKey: "debug.settings").flatMap(SettingsPane.init) { route = .settings(pane) }
             #endif
         }
         .focusedSceneValue(\.mainActions, MainActions(route: $route, requestClean: requestClean))
@@ -36,6 +35,7 @@ struct MainView: View {
         switch route ?? .scan {
         case .scan: HomeView(route: $route, requestClean: requestClean)
         case let .category(category): CategoryView(category: category)
+        case let .settings(pane): SettingsDetailView(pane: pane)
         }
     }
 

@@ -14,9 +14,5 @@ struct CleanaApp: App {
         .defaultSize(width: 1080, height: 720)
         .windowToolbarStyle(.unified)
         .commands { CleanaCommands(store: store) }
-
-        SwiftUI.Settings {
-            SettingsView()
-        }
     }
 }

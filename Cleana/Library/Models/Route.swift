@@ -4,4 +4,5 @@ import Foundation
 enum Route: Hashable {
     case scan
     case category(CleanCategory)
+    case settings(SettingsPane)
 }

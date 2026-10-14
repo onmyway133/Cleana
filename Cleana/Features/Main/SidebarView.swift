@@ -22,6 +22,13 @@ struct SidebarView: View {
                     .tag(Route.category(category))
                 }
             }
+
+            Section("Settings") {
+                ForEach(SettingsPane.allCases) { pane in
+                    SidebarRow(title: pane.title, subtitle: nil, symbol: pane.symbol, color: pane.color, size: nil)
+                        .tag(Route.settings(pane))
+                }
+            }
         }
         .listStyle(.sidebar)
     }

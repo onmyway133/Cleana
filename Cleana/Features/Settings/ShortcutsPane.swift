@@ -13,6 +13,7 @@ struct ShortcutsPane: View {
                 ShortcutRow(title: "Stop", keys: "⌘.")
                 ShortcutRow(title: "Smart Scan", keys: "⌘0")
                 ShortcutRow(title: "Categories", keys: "⌘1 – ⌘5")
+                ShortcutRow(title: "Settings", keys: "⌘,")
             }
         }
     }

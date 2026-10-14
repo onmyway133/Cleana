@@ -14,6 +14,13 @@ struct CleanaCommands: Commands {
 
         CommandGroup(replacing: .newItem) {}
 
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings…") {
+                if let actions { actions.route.wrappedValue = .settings(.general) } else { WindowOpener.shared.showMain() }
+            }
+            .keyboardShortcut(",")
+        }
+
         CommandMenu("Clean") {
             Button("Scan") { store.scan() }
                 .keyboardShortcut("r")

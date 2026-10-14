@@ -14,8 +14,8 @@
 		2647A4EF53942AC5B1730C9B /* DiskUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69A7961F2119502EEDC2E82 /* DiskUsage.swift */; };
 		2B4C297939FD515A77EAB693 /* CleanStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2C098708778C31A89E5519 /* CleanStore.swift */; };
 		31AE067FA6779135BCE0E05B /* ScanItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BE7159546CBBF525AEBE12F /* ScanItem.swift */; };
-		37AF7B1178A2C60DB80F5EFA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A3443ED4731943582910C5A /* SettingsView.swift */; };
 		3E0BD42ADD78706C07E9C18E /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D64DD785CA1470920A5D5F34 /* Catalog.swift */; };
+		496F472D1CA04B46BB88817F /* SettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0304A77850B1251734DCE4A5 /* SettingsPane.swift */; };
 		49E3131FF622C11D1146D596 /* FoldersPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A0C6AE362F76446CA66171B /* FoldersPane.swift */; };
 		4A865469D4870CEB4E0303CF /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D947349261AC8017A673467C /* Scanner.swift */; };
 		4BC7647E7E60A284E3B366FE /* LaunchAtLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 9C7C7525B937D5FA2321826F /* LaunchAtLogin */; };
@@ -60,13 +60,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0304A77850B1251734DCE4A5 /* SettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPane.swift; sourceTree = "<group>"; };
 		031B7FD920E1DD7860967408 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		13CF8D8AE143D61964AD41EF /* Cleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cleaner.swift; sourceTree = "<group>"; };
 		2094D8CF2E9B75674A795D23 /* SparkleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparkleService.swift; sourceTree = "<group>"; };
 		2287A33D515F8CDFED8D7961 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		22D1319B09B6CB56085C5C52 /* SizeBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SizeBadge.swift; sourceTree = "<group>"; };
 		2416D207909443BA025CFEDF /* WindowOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowOpener.swift; sourceTree = "<group>"; };
-		2A3443ED4731943582910C5A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		2B72E5D9F41F5126CC2931BA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2C83828600B9F53DB25468F0 /* Route.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Route.swift; sourceTree = "<group>"; };
 		3CEA62F74B100FEE8B26B816 /* ItemRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRow.swift; sourceTree = "<group>"; };
@@ -255,7 +255,7 @@
 				A7AA4F20A8F7850368B1D7A3 /* AboutPane.swift */,
 				6A0C6AE362F76446CA66171B /* FoldersPane.swift */,
 				4D6F678F42AB526D44FF9533 /* GeneralPane.swift */,
-				2A3443ED4731943582910C5A /* SettingsView.swift */,
+				0304A77850B1251734DCE4A5 /* SettingsPane.swift */,
 				97040BFF193498C1AD0FD1C0 /* ShortcutsPane.swift */,
 			);
 			path = Settings;
@@ -444,7 +444,7 @@
 				31AE067FA6779135BCE0E05B /* ScanItem.swift in Sources */,
 				4A865469D4870CEB4E0303CF /* Scanner.swift in Sources */,
 				69881F44EF10348EED4655CE /* Settings.swift in Sources */,
-				37AF7B1178A2C60DB80F5EFA /* SettingsView.swift in Sources */,
+				496F472D1CA04B46BB88817F /* SettingsPane.swift in Sources */,
 				8B60BB1D015F9181FCE170D6 /* Shell.swift in Sources */,
 				9CCC243CBC329ECE21580AA0 /* ShortcutsPane.swift in Sources */,
 				7438328AA47AED314CF0341E /* SidebarView.swift in Sources */,

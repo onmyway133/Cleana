@@ -45,6 +45,7 @@ targets:
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         NSHumanReadableCopyright: Copyright © 2026 Khoa Pham
         SUEnableInstallerLauncherService: false
+        SUEnableAutomaticChecks: true
     entitlements:
       path: Cleana/Cleana.entitlements
       properties:

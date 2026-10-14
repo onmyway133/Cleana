@@ -29,9 +29,14 @@ struct GeneralPane: View {
 
 #if STANDALONE
 private struct UpdatesSection: View {
+    @State private var checksAutomatically = SparkleService.shared.automaticallyChecksForUpdates.wrappedValue
+
     var body: some View {
         Section("Updates") {
-            Toggle("Check for updates automatically", isOn: SparkleService.shared.automaticallyChecksForUpdates)
+            Toggle("Check for updates automatically", isOn: $checksAutomatically)
+                .onChange(of: checksAutomatically) { _, isOn in
+                    SparkleService.shared.automaticallyChecksForUpdates.wrappedValue = isOn
+                }
             LabeledContent("Version \(Bundle.main.appVersion)") {
                 Button("Check Now") { SparkleService.shared.checkForUpdates() }
                     .buttonStyle(.glass)
