@@ -1,0 +1,63 @@
+import SFSafeSymbols
+import SwiftUI
+
+struct SidebarView: View {
+    @Binding var route: Route?
+    @Environment(CleanStore.self) private var store
+
+    var body: some View {
+        List(selection: $route) {
+            SidebarRow(title: "Smart Scan", subtitle: scanSubtitle, symbol: .sparkles, color: .accentColor, size: nil)
+                .tag(Route.scan)
+
+            Section("Categories") {
+                ForEach(CleanCategory.allCases) { category in
+                    SidebarRow(
+                        title: category.title,
+                        subtitle: nil,
+                        symbol: category.symbol,
+                        color: category.color,
+                        size: store.hasResults ? store.selectedSize(category) : nil
+                    )
+                    .tag(Route.category(category))
+                }
+            }
+        }
+        .listStyle(.sidebar)
+    }
+
+    private var scanSubtitle: String? {
+        guard store.hasResults else { return nil }
+        return "\(store.selectedSize.byteText) selected"
+    }
+}
+
+struct SidebarRow: View {
+    let title: String
+    let subtitle: String?
+    let symbol: SFSymbol
+    let color: Color
+    let size: Int64?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemSymbol: symbol)
+                .bordered(color: color, size: 24)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).lineLimit(1)
+                if let subtitle {
+                    Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 4)
+            if let size, size > 0 {
+                Text(size.byteText)
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 3)
+    }
+}

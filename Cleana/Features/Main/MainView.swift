@@ -1,7 +1,69 @@
+import SFSafeSymbols
 import SwiftUI
 
 struct MainView: View {
+    @Environment(CleanStore.self) private var store
+    @State private var route: Route? = .scan
+    @State private var confirmsClean = false
+    @ObservedObject private var settings: Settings = .shared
+
     var body: some View {
-        Text("Cleana")
+        NavigationSplitView {
+            SidebarView(route: $route)
+                .navigationSplitViewColumnWidth(min: 210, ideal: 230)
+        } detail: {
+            detail
+        }
+        .toolbar { toolbarContent }
+        .confirmationDialog(confirmTitle, isPresented: $confirmsClean) {
+            Button(settings.deletesPermanently ? "Delete" : "Move to Trash", role: .destructive) { store.clean() }
+        } message: {
+            Text(settings.deletesPermanently ? "This can't be undone." : "You can put things back from the Trash. Space is freed when the Trash is emptied.")
+        }
+        .focusedSceneValue(\.mainActions, MainActions(route: $route, requestClean: requestClean))
     }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch route ?? .scan {
+        case .scan: HomeView(route: $route, requestClean: requestClean)
+        case let .category(category): CategoryView(category: category)
+        }
+    }
+
+    private var confirmTitle: String {
+        "Clean \(store.selectedItems.count) items, \(store.selectedSize.byteText)?"
+    }
+
+    /// Asks first unless the user turned confirmation off.
+    func requestClean() {
+        guard !store.selectedItems.isEmpty, !store.phase.isBusy else { return }
+        if settings.confirmsBeforeCleaning { confirmsClean = true } else { store.clean() }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            if store.phase.isBusy {
+                Button { store.cancel() } label: { Label("Stop", systemSymbol: .stopFill) }
+                    .help("Stop (⌘.)")
+            } else {
+                Button { store.scan() } label: { Label("Scan", systemSymbol: .arrowClockwise) }
+                    .help("Scan (⌘R)")
+                Button(action: requestClean) { Label("Clean", systemSymbol: .trash) }
+                    .disabled(store.selectedItems.isEmpty)
+                    .help("Clean selected (⌘⌫)")
+            }
+        }
+    }
+}
+
+/// Actions the menu bar commands reach through the focused window.
+struct MainActions {
+    var route: Binding<Route?>
+    var requestClean: () -> Void
+}
+
+extension FocusedValues {
+    @Entry var mainActions: MainActions?
 }

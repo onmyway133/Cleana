@@ -12,5 +12,9 @@ enum AppSetup {
         #if STANDALONE
         SparkleService.shared.setup()
         #endif
+
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "debug.autoScan") { CleanStore.shared.scan() }
+        #endif
     }
 }

@@ -1,0 +1,152 @@
+import Foundation
+import Observation
+
+/// Owns scan results, selection, and the scan/clean lifecycle.
+@MainActor @Observable
+final class CleanStore {
+    static let shared = CleanStore()
+
+    private(set) var phase: Phase = .idle
+    private(set) var progress: Double = 0
+    private(set) var statusText = ""
+    private(set) var results: [CleanTarget.ID: TargetResult] = [:]
+    var selection: Set<URL> = []
+    private(set) var lastScanDate: Date?
+    private var work: Task<Void, Never>?
+
+    enum Phase: Equatable {
+        case idle
+        case scanning
+        case scanned
+        case cleaning
+        case finished(freed: Int64, failures: [String])
+
+        var isBusy: Bool { self == .scanning || self == .cleaning }
+    }
+
+    // MARK: - Queries
+
+    func result(for target: CleanTarget) -> TargetResult? { results[target.id] }
+
+    func items(in category: CleanCategory) -> [ScanItem] {
+        Catalog.targets(in: category).flatMap { results[$0.id]?.items ?? [] }
+    }
+
+    func totalSize(_ category: CleanCategory) -> Int64 { items(in: category).reduce(0) { $0 + $1.size } }
+
+    func selectedSize(_ items: [ScanItem]) -> Int64 {
+        items.filter { selection.contains($0.url) }.reduce(0) { $0 + $1.size }
+    }
+
+    func selectedSize(_ category: CleanCategory) -> Int64 { selectedSize(items(in: category)) }
+
+    var allItems: [ScanItem] { results.values.flatMap(\.items) }
+    var totalSize: Int64 { allItems.reduce(0) { $0 + $1.size } }
+    var selectedItems: [ScanItem] { allItems.filter { selection.contains($0.url) } }
+    var selectedSize: Int64 { selectedSize(allItems) }
+    var hasResults: Bool { !results.isEmpty }
+
+    // MARK: - Selection
+
+    func isSelected(_ item: ScanItem) -> Bool { selection.contains(item.url) }
+
+    func toggle(_ item: ScanItem) {
+        if selection.contains(item.url) { selection.remove(item.url) } else { selection.insert(item.url) }
+    }
+
+    /// `true` when all, `false` when none, `nil` when some items of `items` are selected.
+    func selectionState(_ items: [ScanItem]) -> Bool? {
+        let count = items.count { selection.contains($0.url) }
+        if count == 0 { return false }
+        return count == items.count ? true : nil
+    }
+
+    func setSelected(_ items: [ScanItem], _ isOn: Bool) {
+        let urls = items.map(\.url)
+        if isOn { selection.formUnion(urls) } else { selection.subtract(urls) }
+    }
+
+    // MARK: - Scan
+
+    func scan() {
+        guard !phase.isBusy else { return }
+        work?.cancel()
+        phase = .scanning
+        progress = 0
+        results = [:]
+        selection = []
+        let scanner = Scanner(projectRoots: Settings.shared.projectRoots)
+        let targets = Catalog.targets
+
+        work = Task {
+            await withTaskGroup(of: TargetResult.self) { group in
+                for target in targets {
+                    group.addTask { await scanner.scan(target) }
+                }
+                var done = 0
+                for await result in group {
+                    done += 1
+                    results[result.target.id] = result
+                    selection.formUnion(result.target.preselected(result.items, now: .now))
+                    progress = Double(done) / Double(targets.count)
+                    statusText = "Checked \(done) of \(targets.count) · \(result.target.title)"
+                }
+            }
+            guard !Task.isCancelled else { return }
+            lastScanDate = .now
+            statusText = ""
+            phase = .scanned
+        }
+    }
+
+    func cancel() {
+        work?.cancel()
+        work = nil
+        statusText = ""
+        phase = hasResults ? .scanned : .idle
+    }
+
+    // MARK: - Clean
+
+    func clean() {
+        guard !phase.isBusy else { return }
+        let items = selectedItems
+        guard !items.isEmpty else { return }
+        phase = .cleaning
+        progress = 0
+        let cleaner = Cleaner(deletesPermanently: Settings.shared.deletesPermanently)
+
+        work = Task {
+            var freed: Int64 = 0
+            var failures: [String] = []
+            var removed = Set<URL>()
+            for (index, item) in items.enumerated() {
+                if Task.isCancelled { break }
+                statusText = item.name
+                do {
+                    try await cleaner.remove(item)
+                    freed += item.size
+                    removed.insert(item.url)
+                } catch {
+                    failures.append("\(item.name): \(error.localizedDescription)")
+                }
+                progress = Double(index + 1) / Double(items.count)
+            }
+            prune(removed)
+            statusText = ""
+            phase = .finished(freed: freed, failures: failures)
+        }
+    }
+
+    /// Drops removed items from the results so the cards reflect what's left.
+    private func prune(_ removed: Set<URL>) {
+        for (id, result) in results {
+            results[id] = TargetResult(target: result.target, items: result.items.filter { !removed.contains($0.url) })
+        }
+        selection.subtract(removed)
+    }
+
+    func dismissFinished() {
+        if case .finished = phase { phase = hasResults ? .scanned : .idle }
+    }
+}

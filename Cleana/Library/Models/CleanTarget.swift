@@ -39,8 +39,8 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         case paths([String])
         /// Folders with one of these names found under the project folders, like `node_modules`.
         case projectFolders([String])
-        /// Simulators that `simctl` reports as unavailable.
-        case unavailableSimulators
+        /// Simulators from `simctl`, either the ones the installed Xcode no longer supports or the usable ones.
+        case simulators(available: Bool)
     }
 
     enum Preselect: Hashable, Sendable {

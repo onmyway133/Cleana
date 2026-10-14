@@ -27,8 +27,8 @@ nonisolated struct Scanner: Sendable {
             items = await measure(urls)
         case let .projectFolders(names):
             items = await measure(findFolders(named: Set(names)), detail: { $0.deletingLastPathComponent().path(percentEncoded: false).abbreviatingHome(home) })
-        case .unavailableSimulators:
-            items = await unavailableSimulators()
+        case let .simulators(available):
+            items = await simulators(available: available)
         }
         return TargetResult(target: target, items: items.filter { $0.size > 0 }.sorted { $0.size > $1.size })
     }
@@ -65,7 +65,11 @@ nonisolated struct Scanner: Sendable {
     // MARK: - Project folders
 
     /// Folders to never descend into while looking for `node_modules` and friends.
-    static let skippedFolderNames: Set<String> = [".git", ".Trash", "Library", "Applications", "Pictures", "Music", "Movies"]
+    /// Hidden folders are skipped too, unless they are what we're looking for (`.next`).
+    static let skippedFolderNames: Set<String> = [
+        "Library", "Applications", "Pictures", "Music", "Movies",
+        "build", "DerivedData", "SourcePackages", "Pods", "Carthage", "vendor", "target", "__pycache__", "venv",
+    ]
 
     /// Walks the project roots and returns the top-most folders matching `names`, skipping nested ones.
     func findFolders(named names: Set<String>) -> [URL] {
@@ -88,7 +92,7 @@ nonisolated struct Scanner: Sendable {
                     let path = url.standardizedFileURL.path(percentEncoded: false)
                     if seen.insert(path).inserted { found.append(url) }
                     enumerator.skipDescendants()
-                } else if Self.skippedFolderNames.contains(name) || enumerator.level > 8 {
+                } else if name.hasPrefix(".") || Self.skippedFolderNames.contains(name) || enumerator.level > 8 {
                     enumerator.skipDescendants()
                 }
             }
@@ -98,15 +102,21 @@ nonisolated struct Scanner: Sendable {
 
     // MARK: - Simulators
 
-    private func unavailableSimulators() async -> [ScanItem] {
-        guard let data = try? await Shell.run("/usr/bin/xcrun", ["simctl", "list", "devices", "unavailable", "-j"]) else { return [] }
-        let devices = SimulatorList.unavailableDevices(from: data)
+    private func simulators(available: Bool) async -> [ScanItem] {
+        guard let data = try? await Shell.run("/usr/bin/xcrun", ["simctl", "list", "devices", "-j"]) else { return [] }
         let folder = home.appending(path: "Library/Developer/CoreSimulator/Devices")
-        return devices.compactMap { device in
-            let url = folder.appending(path: device.udid)
-            guard exists(url) else { return nil }
-            let m = DiskUsage.measure(url)
-            return ScanItem(url: url, name: device.name, detail: device.runtime, size: m.size, lastModified: m.lastModified, removal: .simulator(udid: device.udid))
+        return await withTaskGroup(of: ScanItem?.self) { group in
+            for device in SimulatorList.devices(from: data) where device.isAvailable == available {
+                group.addTask {
+                    let url = folder.appending(path: device.udid)
+                    guard !Task.isCancelled, exists(url) else { return nil }
+                    let size = device.size ?? DiskUsage.measure(url).size
+                    return ScanItem(url: url, name: device.name, detail: device.runtime, size: size, lastModified: device.lastUsed, removal: .simulator(udid: device.udid))
+                }
+            }
+            var items: [ScanItem] = []
+            for await item in group { if let item { items.append(item) } }
+            return items
         }
     }
 }

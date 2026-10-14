@@ -47,11 +47,13 @@ struct SimulatorListTests {
     @Test func parsesUnavailableDevices() {
         let json = """
         {"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-17-2":[
-          {"udid":"A","name":"iPhone 15","isAvailable":false},
+          {"udid":"A","name":"iPhone 15","isAvailable":false,"dataPathSize":42,"lastUsedAt":"2026-10-02T11:49:27Z"},
           {"udid":"B","name":"iPhone 16","isAvailable":true}]}}
         """
-        let devices = SimulatorList.unavailableDevices(from: Data(json.utf8))
-        #expect(devices == [.init(udid: "A", name: "iPhone 15", runtime: "iOS 17.2")])
+        let devices = SimulatorList.devices(from: Data(json.utf8))
+        #expect(devices.count == 2)
+        #expect(devices[0] == .init(udid: "A", name: "iPhone 15", runtime: "iOS 17.2", isAvailable: false, size: 42, lastUsed: Date(timeIntervalSince1970: 1_790_941_767)))
+        #expect(devices[1].isAvailable && devices[1].lastUsed == nil)
     }
 }
 

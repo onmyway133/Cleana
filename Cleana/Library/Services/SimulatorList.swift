@@ -6,6 +6,10 @@ nonisolated enum SimulatorList {
         let udid: String
         let name: String
         let runtime: String
+        let isAvailable: Bool
+        /// Size of the device's data folder as reported by simctl.
+        let size: Int64?
+        let lastUsed: Date?
     }
 
     private struct Root: Decodable {
@@ -16,14 +20,24 @@ nonisolated enum SimulatorList {
         let udid: String
         let name: String
         let isAvailable: Bool?
+        let dataPathSize: Int64?
+        let lastUsedAt: String?
     }
 
-    static func unavailableDevices(from data: Data) -> [Device] {
+    static func devices(from data: Data) -> [Device] {
         guard let root = try? JSONDecoder().decode(Root.self, from: data) else { return [] }
+        let dates = ISO8601DateFormatter()
         return root.devices.flatMap { runtime, entries in
-            entries
-                .filter { $0.isAvailable != true }
-                .map { Device(udid: $0.udid, name: $0.name, runtime: runtimeName(runtime)) }
+            entries.map {
+                Device(
+                    udid: $0.udid,
+                    name: $0.name,
+                    runtime: runtimeName(runtime),
+                    isAvailable: $0.isAvailable == true,
+                    size: $0.dataPathSize,
+                    lastUsed: $0.lastUsedAt.flatMap { dates.date(from: $0) }
+                )
+            }
         }
         .sorted { $0.name < $1.name }
     }

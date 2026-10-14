@@ -32,7 +32,14 @@ nonisolated enum Catalog {
             id: "xcode.simulators", category: .xcode,
             title: "Unavailable Simulators", subtitle: "Simulators the installed Xcode no longer supports",
             symbol: .iphoneGen3,
-            source: .unavailableSimulators
+            source: .simulators(available: false)
+        ),
+        CleanTarget(
+            id: "xcode.unusedSimulators", category: .xcode,
+            title: "Unused Simulators", subtitle: "Simulators not booted for 90 days, with their apps and data",
+            symbol: .ipadAndIphone,
+            source: .simulators(available: true),
+            preselect: .staleAfter(days: 90)
         ),
         CleanTarget(
             id: "xcode.simulatorCaches", category: .xcode,
