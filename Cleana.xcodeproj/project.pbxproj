@@ -12,6 +12,7 @@
 		15596EB8EEF35C8CA870922F /* TargetCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B2CBF52DE88D157C4BA3A4 /* TargetCard.swift */; };
 		1901470E8E37E676FB53D8A3 /* ProjectIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62857FCC2B5C3675D8EB378D /* ProjectIndex.swift */; };
 		1A0B207210B87605B77E18B0 /* AppLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F1FF067BB8C5E9B832985 /* AppLibrary.swift */; };
+		1DF88AD656B7709163FC5038 /* FullDiskAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31EDE481D012A42002AE2838 /* FullDiskAccess.swift */; };
 		1F1505A707799A143D4718AF /* AboutPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7AA4F20A8F7850368B1D7A3 /* AboutPane.swift */; };
 		225C385588510012C2E6594B /* InstalledApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1C4AE4FE462CB55952BA46 /* InstalledApp.swift */; };
 		2647A4EF53942AC5B1730C9B /* DiskUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69A7961F2119502EEDC2E82 /* DiskUsage.swift */; };
@@ -30,10 +31,12 @@
 		5B3C5BF88D28330638E130D6 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 35D8B2C96F5DEED07C3C4DBE /* KeyboardShortcuts */; };
 		5BB584FDB0E40B9A027A3BD7 /* Cleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13CF8D8AE143D61964AD41EF /* Cleaner.swift */; };
 		5E4638FF5495B6E0BB2573C2 /* ItemRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CEA62F74B100FEE8B26B816 /* ItemRow.swift */; };
+		5F5190C2BC51D3ADE813B0A7 /* UninstallerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CFAD7A1D580E9642368CAB /* UninstallerView.swift */; };
 		68A481E6056229A0BB892682 /* KeyboardShortcuts+ext.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7BFCE20DB752E9804CBC4D3 /* KeyboardShortcuts+ext.swift */; };
 		69881F44EF10348EED4655CE /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC6372E62998209346D46908 /* Settings.swift */; };
 		6EAE9A17CFB90DFEB442AEF7 /* Catalog+python.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B089BE9FFE4D3ECCDE5BE2 /* Catalog+python.swift */; };
 		72134C5D5A454AD76B48C19E /* SizeBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D1319B09B6CB56085C5C52 /* SizeBadge.swift */; };
+		728B7875C418515B3DC112A4 /* LeftoverSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC46C34BC62FD22D641B9CB7 /* LeftoverSection.swift */; };
 		7438328AA47AED314CF0341E /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 917F7346AAED7B1C418C5357 /* SidebarView.swift */; };
 		7E9AABBAAC9A1A988B720B6A /* Leftover.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000BDC75CB01155A630CCEB /* Leftover.swift */; };
 		8B60BB1D015F9181FCE170D6 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC6C6EFC912D88AB6C7C780 /* Shell.swift */; };
@@ -44,6 +47,7 @@
 		9CCC243CBC329ECE21580AA0 /* ShortcutsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97040BFF193498C1AD0FD1C0 /* ShortcutsPane.swift */; };
 		A3705EBFD290739353389348 /* CleanaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A3B0F07CAD34A17E94E485 /* CleanaApp.swift */; };
 		A3BE182A40A7C3D75F2648C6 /* BorderedIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9190BC9031867A606DC1047 /* BorderedIcon.swift */; };
+		A42700B8E2EF3021625B5E71 /* AppUninstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A82D8E3CF67376F1FEDC50 /* AppUninstaller.swift */; };
 		AFF9609F61D84BFA05AF470B /* Catalog+tools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 938D0BB717E6820835A3AE6D /* Catalog+tools.swift */; };
 		B40A5CC0B52B715EFC162292 /* AppSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86E28A8A71E33442D7FFD53E /* AppSetup.swift */; };
 		BAEF2342B54E458FC41C39E9 /* CleanaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 568C0321240C46766D59F8B7 /* CleanaTests.swift */; };
@@ -51,6 +55,7 @@
 		CDE1F9A1D997218333DA2D5E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7299F42CFEAA6AC00CDE8B50 /* HomeView.swift */; };
 		CEA6BAADA7E574A4D6C439D0 /* SimulatorList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D6EE3886655105A807D6140 /* SimulatorList.swift */; };
 		CECEF2DF564438FDC8D9D840 /* CategoryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8913BAE94CBC6D9B79034F08 /* CategoryCard.swift */; };
+		D48B028ABE680A286FF14F53 /* UninstallStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C279EB93B9856030CB140A /* UninstallStore.swift */; };
 		DC54E01CDD7483008DD4A45A /* CleanaCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDBCF4C1C9D74295188A1D3E /* CleanaCommands.swift */; };
 		DD3F927CB88B6B9DE14C1AA5 /* Catalog+rustGo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EF154DBE5C944D13153F1D1 /* Catalog+rustGo.swift */; };
 		EDD46C3FC59D3087CEEC538B /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7BB3CD583DC185A50B77ADC0 /* Sparkle */; };
@@ -58,6 +63,7 @@
 		EECAFD2D3F2804E613011C0C /* OrbView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC51E08A10D55F1E4723FEB9 /* OrbView.swift */; };
 		F4EF2F54AA6AA95136CF0516 /* CategoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E517B08DEC468AAEAAFCFB7C /* CategoryView.swift */; };
 		F70CEDA34B35375B8FCF64FE /* SparkleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2094D8CF2E9B75674A795D23 /* SparkleService.swift */; };
+		FCB0748A2DB05E6D361BE362 /* AppDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C538756A7AB18600955979C /* AppDetailView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,8 +85,11 @@
 		2287A33D515F8CDFED8D7961 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		22D1319B09B6CB56085C5C52 /* SizeBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SizeBadge.swift; sourceTree = "<group>"; };
 		2416D207909443BA025CFEDF /* WindowOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowOpener.swift; sourceTree = "<group>"; };
+		28C279EB93B9856030CB140A /* UninstallStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UninstallStore.swift; sourceTree = "<group>"; };
 		2B72E5D9F41F5126CC2931BA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2C83828600B9F53DB25468F0 /* Route.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Route.swift; sourceTree = "<group>"; };
+		31EDE481D012A42002AE2838 /* FullDiskAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullDiskAccess.swift; sourceTree = "<group>"; };
+		39A82D8E3CF67376F1FEDC50 /* AppUninstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUninstaller.swift; sourceTree = "<group>"; };
 		3CEA62F74B100FEE8B26B816 /* ItemRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRow.swift; sourceTree = "<group>"; };
 		3D6EE3886655105A807D6140 /* SimulatorList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulatorList.swift; sourceTree = "<group>"; };
 		4D6F678F42AB526D44FF9533 /* GeneralPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralPane.swift; sourceTree = "<group>"; };
@@ -89,8 +98,10 @@
 		61A8EE94DFBF9CF637A15679 /* LeftoverFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeftoverFinder.swift; sourceTree = "<group>"; };
 		62857FCC2B5C3675D8EB378D /* ProjectIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectIndex.swift; sourceTree = "<group>"; };
 		6A0C6AE362F76446CA66171B /* FoldersPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoldersPane.swift; sourceTree = "<group>"; };
+		6C538756A7AB18600955979C /* AppDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDetailView.swift; sourceTree = "<group>"; };
 		7096F25BFF3E507D48517D42 /* CleanCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanCategory.swift; sourceTree = "<group>"; };
 		7299F42CFEAA6AC00CDE8B50 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		75CFAD7A1D580E9642368CAB /* UninstallerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UninstallerView.swift; sourceTree = "<group>"; };
 		81B089BE9FFE4D3ECCDE5BE2 /* Catalog+python.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Catalog+python.swift"; sourceTree = "<group>"; };
 		86E28A8A71E33442D7FFD53E /* AppSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSetup.swift; sourceTree = "<group>"; };
 		8913BAE94CBC6D9B79034F08 /* CategoryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryCard.swift; sourceTree = "<group>"; };
@@ -104,6 +115,7 @@
 		97040BFF193498C1AD0FD1C0 /* ShortcutsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutsPane.swift; sourceTree = "<group>"; };
 		992F1FF067BB8C5E9B832985 /* AppLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLibrary.swift; sourceTree = "<group>"; };
 		A7AA4F20A8F7850368B1D7A3 /* AboutPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutPane.swift; sourceTree = "<group>"; };
+		AC46C34BC62FD22D641B9CB7 /* LeftoverSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeftoverSection.swift; sourceTree = "<group>"; };
 		AD2C098708778C31A89E5519 /* CleanStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanStore.swift; sourceTree = "<group>"; };
 		B69A7961F2119502EEDC2E82 /* DiskUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsage.swift; sourceTree = "<group>"; };
 		B8045E6B6F80516D5C3539A2 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
@@ -209,6 +221,7 @@
 				1C6B221E27AEC9D2C3DB31FE /* Main */,
 				53B7DDE6FC4FC3E3E234D03F /* Orb */,
 				A9A5195508B5761F5AF45C71 /* Settings */,
+				B0997422B1337C75556A4517 /* Uninstaller */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -219,6 +232,7 @@
 				86E28A8A71E33442D7FFD53E /* AppSetup.swift */,
 				AD2C098708778C31A89E5519 /* CleanStore.swift */,
 				CC6372E62998209346D46908 /* Settings.swift */,
+				28C279EB93B9856030CB140A /* UninstallStore.swift */,
 				2416D207909443BA025CFEDF /* WindowOpener.swift */,
 			);
 			path = Core;
@@ -228,6 +242,7 @@
 			isa = PBXGroup;
 			children = (
 				992F1FF067BB8C5E9B832985 /* AppLibrary.swift */,
+				39A82D8E3CF67376F1FEDC50 /* AppUninstaller.swift */,
 				D64DD785CA1470920A5D5F34 /* Catalog.swift */,
 				D2027F5FFA8214BF4CFF97F9 /* Catalog+ai.swift */,
 				92380F78029898D071FB14C4 /* Catalog+jvm.swift */,
@@ -237,6 +252,7 @@
 				938D0BB717E6820835A3AE6D /* Catalog+tools.swift */,
 				13CF8D8AE143D61964AD41EF /* Cleaner.swift */,
 				B69A7961F2119502EEDC2E82 /* DiskUsage.swift */,
+				31EDE481D012A42002AE2838 /* FullDiskAccess.swift */,
 				61A8EE94DFBF9CF637A15679 /* LeftoverFinder.swift */,
 				62857FCC2B5C3675D8EB378D /* ProjectIndex.swift */,
 				D947349261AC8017A673467C /* Scanner.swift */,
@@ -290,6 +306,16 @@
 				97040BFF193498C1AD0FD1C0 /* ShortcutsPane.swift */,
 			);
 			path = Settings;
+			sourceTree = "<group>";
+		};
+		B0997422B1337C75556A4517 /* Uninstaller */ = {
+			isa = PBXGroup;
+			children = (
+				6C538756A7AB18600955979C /* AppDetailView.swift */,
+				AC46C34BC62FD22D641B9CB7 /* LeftoverSection.swift */,
+				75CFAD7A1D580E9642368CAB /* UninstallerView.swift */,
+			);
+			path = Uninstaller;
 			sourceTree = "<group>";
 		};
 		B0DC04D592D7B5B787A5651C /* Models */ = {
@@ -454,8 +480,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				1F1505A707799A143D4718AF /* AboutPane.swift in Sources */,
+				FCB0748A2DB05E6D361BE362 /* AppDetailView.swift in Sources */,
 				1A0B207210B87605B77E18B0 /* AppLibrary.swift in Sources */,
 				B40A5CC0B52B715EFC162292 /* AppSetup.swift in Sources */,
+				A42700B8E2EF3021625B5E71 /* AppUninstaller.swift in Sources */,
 				A3BE182A40A7C3D75F2648C6 /* BorderedIcon.swift in Sources */,
 				989E28E7F9A2B3F0DCEB7FCA /* Catalog+ai.swift in Sources */,
 				559044090162479A5B12D1AF /* Catalog+jvm.swift in Sources */,
@@ -474,6 +502,7 @@
 				5BB584FDB0E40B9A027A3BD7 /* Cleaner.swift in Sources */,
 				2647A4EF53942AC5B1730C9B /* DiskUsage.swift in Sources */,
 				49E3131FF622C11D1146D596 /* FoldersPane.swift in Sources */,
+				1DF88AD656B7709163FC5038 /* FullDiskAccess.swift in Sources */,
 				542FDE17F27EBDCFB65EFDE7 /* GeneralPane.swift in Sources */,
 				CDE1F9A1D997218333DA2D5E /* HomeView.swift in Sources */,
 				225C385588510012C2E6594B /* InstalledApp.swift in Sources */,
@@ -481,6 +510,7 @@
 				68A481E6056229A0BB892682 /* KeyboardShortcuts+ext.swift in Sources */,
 				7E9AABBAAC9A1A988B720B6A /* Leftover.swift in Sources */,
 				38F24078469B586B06A7E289 /* LeftoverFinder.swift in Sources */,
+				728B7875C418515B3DC112A4 /* LeftoverSection.swift in Sources */,
 				97EDB8414C29F637D65999A1 /* MainView.swift in Sources */,
 				EECAFD2D3F2804E613011C0C /* OrbView.swift in Sources */,
 				1901470E8E37E676FB53D8A3 /* ProjectIndex.swift in Sources */,
@@ -496,6 +526,8 @@
 				72134C5D5A454AD76B48C19E /* SizeBadge.swift in Sources */,
 				F70CEDA34B35375B8FCF64FE /* SparkleService.swift in Sources */,
 				15596EB8EEF35C8CA870922F /* TargetCard.swift in Sources */,
+				D48B028ABE680A286FF14F53 /* UninstallStore.swift in Sources */,
+				5F5190C2BC51D3ADE813B0A7 /* UninstallerView.swift in Sources */,
 				5ABA29AEB060B63B8A4A699E /* WindowOpener.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

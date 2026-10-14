@@ -178,3 +178,47 @@ struct LeftoverFinderTests {
         #expect(found.first { $0.url.lastPathComponent == "group.com.acme.writer" }?.reason == .appGroup)
     }
 }
+
+@MainActor
+struct UninstallTests {
+    @Test func refusesPathsOutsideKnownFolders() {
+        let app = InstalledApp(
+            url: URL(filePath: "/Applications/Foo.app"), name: "Foo", bundleID: "com.foo", version: nil,
+            isAppStore: false, isRootOwned: false, teamID: nil, appGroups: [], embeddedIDs: []
+        )
+        let caches = URL(filePath: "/Users/dev/Library/Caches")
+        #expect(UninstallSafety.isRemovable(app.url, app: app, allowedFolders: [caches]))
+        #expect(UninstallSafety.isRemovable(caches.appending(path: "com.foo"), app: app, allowedFolders: [caches]))
+        #expect(!UninstallSafety.isRemovable(caches, app: app, allowedFolders: [caches]))
+        #expect(!UninstallSafety.isRemovable(URL(filePath: "/Users/dev/Documents/com.foo"), app: app, allowedFolders: [caches]))
+        #expect(!UninstallSafety.isRemovable(caches.appending(path: "com.foo/inner"), app: app, allowedFolders: [caches]))
+    }
+
+    @Test func uninstallsFakeAppAndLeftovers() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        let appURL = root.appending(path: "Applications/Fake.app")
+        let caches = root.appending(path: "Library/Caches")
+        try fm.createDirectory(at: appURL.appending(path: "Contents"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: caches.appending(path: "com.example.fake"), withIntermediateDirectories: true)
+
+        let app = InstalledApp(
+            url: appURL, name: "Fake", bundleID: "com.example.fake", version: nil,
+            isAppStore: false, isRootOwned: false, teamID: nil, appGroups: [], embeddedIDs: []
+        )
+        let items = [
+            Leftover(url: appURL, kind: .app, reason: .app, size: 1, needsAdmin: false, needsFullDiskAccess: false),
+            Leftover(url: caches.appending(path: "com.example.fake"), kind: .caches, reason: .bundleID, size: 1, needsAdmin: false, needsFullDiskAccess: false),
+        ]
+        let outcome = await AppUninstaller().uninstall(app, items: items, allowedFolders: [caches])
+        #expect(outcome.failures.isEmpty)
+        #expect(outcome.removed.count == 2)
+        #expect(!fm.fileExists(atPath: appURL.path(percentEncoded: false)))
+        #expect(!fm.fileExists(atPath: caches.appending(path: "com.example.fake").path(percentEncoded: false)))
+    }
+
+    @Test func quotesShellPaths() {
+        #expect(AdminBatch.quote("/Library/It's $HOME") == "'/Library/It'\\''s $HOME'")
+    }
+}

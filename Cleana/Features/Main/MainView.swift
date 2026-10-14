@@ -25,6 +25,7 @@ struct MainView: View {
             WindowOpener.shared.openWindow = openWindow
             #if DEBUG
             if let pane = UserDefaults.standard.string(forKey: "debug.settings").flatMap(SettingsPane.init) { route = .settings(pane) }
+            if UserDefaults.standard.string(forKey: "debug.uninstall") != nil { route = .uninstaller }
             #endif
         }
         .focusedSceneValue(\.mainActions, MainActions(route: $route, requestClean: requestClean))
@@ -34,6 +35,7 @@ struct MainView: View {
     private var detail: some View {
         switch route ?? .scan {
         case .scan: HomeView(route: $route, requestClean: requestClean)
+        case .uninstaller: UninstallerView()
         case let .category(category): CategoryView(category: category)
         case let .settings(pane): SettingsDetailView(pane: pane)
         }
@@ -52,7 +54,7 @@ struct MainView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
-            if store.phase.isBusy {
+            if case .uninstaller = route { } else if case .settings = route { } else if store.phase.isBusy {
                 Button { store.cancel() } label: { Label("Stop", systemSymbol: .stopFill) }
                     .help("Stop (⌘.)")
             } else {

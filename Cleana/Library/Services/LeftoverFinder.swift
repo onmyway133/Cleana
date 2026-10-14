@@ -86,6 +86,14 @@ nonisolated struct LeftoverFinder: Sendable {
         return found.values.sorted { ($0.kind.title, $0.url.path()) < ($1.kind.title, $1.url.path()) }
     }
 
+    /// The folders leftovers can live in, so removal can refuse anything else.
+    var allowedFolders: [URL] {
+        Self.userRoots.map { home.appending(path: $0.path) }
+            + (systemLibrary.map { base in Self.systemRoots.map { base.appending(path: $0.path) } } ?? [])
+            + darwinFolders
+            + [home.appending(path: "Library/Group Containers")]
+    }
+
     // MARK: - Group containers
 
     func groupContainers(_ app: InstalledApp, otherApps: [InstalledApp]) -> [URL] {

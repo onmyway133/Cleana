@@ -9,6 +9,8 @@ struct SidebarView: View {
         List(selection: $route) {
             SidebarRow(title: "Smart Scan", subtitle: scanSubtitle, symbol: .sparkles, color: .accentColor, size: nil)
                 .tag(Route.scan)
+            SidebarRow(title: "Uninstaller", subtitle: nil, symbol: .xmarkBinFill, color: .red, size: nil)
+                .tag(Route.uninstaller)
 
             ForEach(CleanCategory.Group.allCases) { group in
                 let categories = store.visibleCategories(in: group)

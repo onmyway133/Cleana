@@ -10,7 +10,7 @@ nonisolated struct Leftover: Identifiable, Hashable, Sendable {
     /// Lives in a folder only an administrator can change, like `/Library` or a root-owned app.
     let needsAdmin: Bool
     /// Protected app data that's only readable with Full Disk Access.
-    let needsFullDiskAccess: Bool
+    var needsFullDiskAccess: Bool
 
     enum Reason: String, Sendable {
         case app, bundleID, appGroup, name
@@ -24,8 +24,8 @@ nonisolated struct Leftover: Identifiable, Hashable, Sendable {
             }
         }
 
-        /// Exact matches start selected, name matches are only suggestions.
-        var isSelectedByDefault: Bool { self != .name }
+        /// Name matches are exact folder names of distinctive app names, so they start selected too.
+        var isSelectedByDefault: Bool { true }
     }
 
     enum Kind: String, CaseIterable, Sendable {
