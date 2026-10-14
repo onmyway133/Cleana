@@ -3,7 +3,7 @@ import Foundation
 nonisolated extension Catalog {
     static let languages: [CleanTarget] = [
         CleanTarget(
-            id: "lang.flutter", category: .languages,
+            id: "lang.flutter", category: .flutter,
             title: "Flutter and Dart", subtitle: "build and .dart_tool in Flutter projects",
             symbol: .wind,
             source: .projectArtifacts([
@@ -12,21 +12,21 @@ nonisolated extension Catalog {
             preselect: .staleAfter(days: 30)
         ),
         CleanTarget(
-            id: "lang.dotnet", category: .languages,
+            id: "lang.dotnet", category: .dotnet,
             title: ".NET", subtitle: "bin and obj next to C# and F# projects",
             symbol: .curlybraces,
             source: .projectArtifacts([ProjectRule(markers: ["*.csproj", "*.fsproj"], folders: ["bin", "obj"])]),
             preselect: .staleAfter(days: 30)
         ),
         CleanTarget(
-            id: "lang.php", category: .languages,
-            title: "PHP Composer", subtitle: "vendor folders in projects and the Composer cache",
+            id: "lang.php", category: .php,
+            title: "Composer vendor", subtitle: "vendor folders in PHP projects",
             symbol: .chevronLeftForwardslashChevronRight,
             source: .projectArtifacts([ProjectRule(markers: ["composer.json"], folders: ["vendor"])]),
             preselect: .staleAfter(days: 30)
         ),
         CleanTarget(
-            id: "lang.otherProjects", category: .languages,
+            id: "lang.otherProjects", category: .buildTools,
             title: "Other Build Folders", subtitle: "Elixir, Haskell, Zig, CMake and Terraform output in projects",
             symbol: .hammerFill,
             source: .projectArtifacts([
@@ -41,7 +41,7 @@ nonisolated extension Catalog {
             preselect: .staleAfter(days: 30)
         ),
         CleanTarget(
-            id: "lang.gameEngines", category: .languages,
+            id: "lang.gameEngines", category: .gameEngines,
             title: "Game Engine Caches", subtitle: "Unity Library, Unreal and Godot caches, slow to rebuild",
             symbol: .gamecontrollerFill,
             source: .projectArtifacts([
@@ -52,19 +52,35 @@ nonisolated extension Catalog {
             preselect: .none
         ),
         CleanTarget(
-            id: "lang.caches", category: .languages,
-            title: "Package Caches", subtitle: "Bundler, rbenv, Composer, Hex, Cabal and Zig downloads",
+            id: "lang.rubyCaches", category: .ruby,
+            title: "Ruby Caches", subtitle: "Bundler, rbenv and gem spec downloads",
             symbol: .archiveboxFill,
-            source: .paths([
-                ".bundle/cache", ".rbenv/cache", ".gem/specs", ".composer/cache", "Library/Caches/composer",
-                ".hex/cache", ".cabal/packages", ".cache/zig",
-            ])
+            source: .paths([".bundle/cache", ".rbenv/cache", ".gem/specs"])
         ),
         CleanTarget(
-            id: "lang.stores", category: .languages,
-            title: "Package Stores", subtitle: "NuGet and pub packages, every project downloads them again",
+            id: "lang.composerCache", category: .php,
+            title: "Composer Cache", subtitle: "Downloaded packages",
+            symbol: .archiveboxFill,
+            source: .paths([".composer/cache", "Library/Caches/composer"])
+        ),
+        CleanTarget(
+            id: "lang.buildCaches", category: .buildTools,
+            title: "Package Caches", subtitle: "Hex, Cabal and Zig downloads",
+            symbol: .archiveboxFill,
+            source: .paths([".hex/cache", ".cabal/packages", ".cache/zig"])
+        ),
+        CleanTarget(
+            id: "lang.nuget", category: .dotnet,
+            title: "NuGet Packages", subtitle: "Every project restores them again",
             symbol: .shippingboxFill,
-            source: .paths([".nuget/packages", ".pub-cache"]),
+            source: .paths([".nuget/packages"]),
+            preselect: .none
+        ),
+        CleanTarget(
+            id: "lang.pub", category: .flutter,
+            title: "Pub Cache", subtitle: "Dart packages, every project downloads them again",
+            symbol: .shippingboxFill,
+            source: .paths([".pub-cache"]),
             preselect: .none
         ),
     ]

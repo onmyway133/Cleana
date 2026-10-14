@@ -41,6 +41,20 @@ final class CleanStore {
 
     func selectedSize(_ category: CleanCategory) -> Int64 { selectedSize(items(in: category)) }
 
+    /// Every category before a scan; afterwards only the ones with something found, biggest first.
+    var visibleCategories: [CleanCategory] {
+        guard hasResults else { return CleanCategory.allCases }
+        // Sorted by the size the sidebar shows (selected), then by everything found.
+        let sizes = Dictionary(uniqueKeysWithValues: CleanCategory.allCases.map { ($0, (selectedSize($0), totalSize($0))) })
+        return CleanCategory.allCases
+            .filter { sizes[$0]!.1 > 0 }
+            .sorted { sizes[$0]! > sizes[$1]! }
+    }
+
+    func visibleCategories(in group: CleanCategory.Group) -> [CleanCategory] {
+        visibleCategories.filter { $0.group == group }
+    }
+
     var allItems: [ScanItem] { results.values.flatMap(\.items) }
     var totalSize: Int64 { allItems.reduce(0) { $0 + $1.size } }
     var selectedItems: [ScanItem] { allItems.filter { selection.contains($0.url) } }

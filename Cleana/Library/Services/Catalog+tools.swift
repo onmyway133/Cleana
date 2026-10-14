@@ -3,45 +3,45 @@ import Foundation
 nonisolated extension Catalog {
     static let tools: [CleanTarget] = [
         CleanTarget(
-            id: "tools.homebrew", category: .tools,
+            id: "tools.homebrew", category: .homebrew,
             title: "Homebrew Downloads", subtitle: "Bottles and source archives already installed",
             symbol: .mugFill,
             source: .contents(["Library/Caches/Homebrew"])
         ),
         CleanTarget(
-            id: "tools.jetbrains", category: .tools,
+            id: "tools.jetbrains", category: .editors,
             title: "JetBrains IDEs", subtitle: "Index caches and logs, rebuilt when the IDE opens",
             symbol: .curlybraces,
             source: .contents(["Library/Caches/JetBrains", "Library/Logs/JetBrains"])
         ),
         CleanTarget(
-            id: "tools.testBrowsers", category: .tools,
+            id: "tools.testBrowsers", category: .testBrowsers,
             title: "Test Browsers", subtitle: "Playwright, Cypress and Puppeteer browsers unused for 60 days",
             symbol: .safariFill,
             source: .contents(["Library/Caches/ms-playwright", "Library/Caches/Cypress", ".cache/puppeteer"]),
             preselect: .staleAfter(days: 60)
         ),
         CleanTarget(
-            id: "tools.native", category: .tools,
+            id: "tools.native", category: .javascript,
             title: "Electron and node-gyp", subtitle: "Downloaded Electron builds and native module headers",
             symbol: .boltFill,
             source: .paths(["Library/Caches/electron", "Library/Caches/electron-builder", "Library/Caches/node-gyp", ".cache/electron"])
         ),
         CleanTarget(
-            id: "tools.caches", category: .tools,
+            id: "tools.caches", category: .javascript,
             title: "Tool Caches", subtitle: "Prisma engines, pre-commit hooks, TypeScript and lint caches",
             symbol: .wrenchAndScrewdriverFill,
             source: .paths([".cache/prisma", ".cache/pre-commit", ".cache/typescript", ".cache/eslint", ".cache/prettier"])
         ),
         CleanTarget(
-            id: "tools.nodeVersions", category: .tools,
+            id: "tools.nodeVersions", category: .javascript,
             title: "Node Versions", subtitle: "Versions installed by Volta and nvm, keep the ones you use",
             symbol: .shippingboxFill,
             source: .contents([".volta/tools/image/node", ".nvm/versions/node"]),
             preselect: .none
         ),
         CleanTarget(
-            id: "tools.bazel", category: .tools,
+            id: "tools.bazel", category: .buildTools,
             title: "Bazel Cache", subtitle: "Shared build outputs, slow to rebuild",
             symbol: .squareStack3dUpFill,
             source: .paths([".cache/bazel"]),
@@ -51,7 +51,7 @@ nonisolated extension Catalog {
 
     static let system: [CleanTarget] = [
         CleanTarget(
-            id: "system.logs", category: .system,
+            id: "system.logs", category: .logs,
             title: "Logs", subtitle: "App logs older than 30 days, crash reports are kept",
             symbol: .textDocumentFill,
             source: .contents(["Library/Logs"], excluding: ["DiagnosticReports", "JetBrains"]),

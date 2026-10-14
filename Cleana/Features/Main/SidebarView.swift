@@ -10,16 +10,21 @@ struct SidebarView: View {
             SidebarRow(title: "Smart Scan", subtitle: scanSubtitle, symbol: .sparkles, color: .accentColor, size: nil)
                 .tag(Route.scan)
 
-            Section("Categories") {
-                ForEach(CleanCategory.allCases) { category in
-                    SidebarRow(
-                        title: category.title,
-                        subtitle: nil,
-                        symbol: category.symbol,
-                        color: category.color,
-                        size: store.hasResults ? store.selectedSize(category) : nil
-                    )
-                    .tag(Route.category(category))
+            ForEach(CleanCategory.Group.allCases) { group in
+                let categories = store.visibleCategories(in: group)
+                if !categories.isEmpty {
+                    Section(group.title) {
+                        ForEach(categories) { category in
+                            SidebarRow(
+                                title: category.title,
+                                subtitle: nil,
+                                symbol: category.symbol,
+                                color: category.color,
+                                size: store.hasResults ? store.selectedSize(category) : nil
+                            )
+                            .tag(Route.category(category))
+                        }
+                    }
                 }
             }
 
@@ -31,6 +36,7 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        .animation(.smooth, value: store.visibleCategories)
     }
 
     private var scanSubtitle: String? {

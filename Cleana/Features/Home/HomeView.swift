@@ -108,7 +108,7 @@ struct HomeView: View {
 
     private var summary: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 14)], spacing: 14) {
-            ForEach(CleanCategory.allCases) { category in
+            ForEach(store.visibleCategories) { category in
                 CategoryCard(
                     category: category,
                     totalSize: store.totalSize(category),

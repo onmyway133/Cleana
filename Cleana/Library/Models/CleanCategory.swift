@@ -1,45 +1,83 @@
 import SFSafeSymbols
 import SwiftUI
 
-/// A group of cleaning targets shown as one section in the sidebar.
+/// One tool or ecosystem, shown as a row in the sidebar. After a scan the rows are sorted by size,
+/// so whatever a developer actually uses floats to the top.
 enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
-    case xcode
-    case javascript
-    case python
-    case rustGo
-    case jvm
-    case languages
-    case ai
-    case tools
-    case system
+    case xcode, javascript, rust, go, python, java, android, flutter, dotnet, php, ruby, buildTools, gameEngines
+    case claude, codex, aiModels, editors, homebrew, testBrowsers, logs
 
     var id: Self { self }
+
+    /// Sidebar section.
+    enum Group: String, CaseIterable, Identifiable {
+        case platforms, languages, tools
+        var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .platforms: "Platforms"
+            case .languages: "Languages"
+            case .tools: "Tools"
+            }
+        }
+    }
+
+    var group: Group {
+        switch self {
+        case .xcode, .android, .flutter, .gameEngines, .logs: .platforms
+        case .javascript, .rust, .go, .python, .java, .dotnet, .php, .ruby, .buildTools: .languages
+        case .claude, .codex, .aiModels, .editors, .homebrew, .testBrowsers: .tools
+        }
+    }
 
     var title: String {
         switch self {
         case .xcode: "Xcode"
         case .javascript: "JavaScript"
+        case .rust: "Rust"
+        case .go: "Go"
         case .python: "Python"
-        case .rustGo: "Rust & Go"
-        case .jvm: "Java & Android"
-        case .languages: "Languages"
-        case .ai: "AI Tools"
-        case .tools: "Dev Tools"
-        case .system: "System"
+        case .java: "Java and Gradle"
+        case .android: "Android"
+        case .flutter: "Flutter"
+        case .dotnet: ".NET"
+        case .php: "PHP"
+        case .ruby: "Ruby"
+        case .buildTools: "Other Build Tools"
+        case .gameEngines: "Game Engines"
+        case .claude: "Claude Code"
+        case .codex: "Codex"
+        case .aiModels: "Local AI Models"
+        case .editors: "Editors and IDEs"
+        case .homebrew: "Homebrew"
+        case .testBrowsers: "Test Browsers"
+        case .logs: "System Logs"
         }
     }
 
     var subtitle: String {
         switch self {
         case .xcode: "Derived data, simulators, device support, Swift package caches"
-        case .javascript: "node_modules, framework build output and package caches"
+        case .javascript: "node_modules, framework output, package caches, Electron and Node versions"
+        case .rust: "Cargo target folders, registry downloads and git checkouts"
+        case .go: "Module and build caches"
         case .python: "Bytecode, tool caches, virtual environments, pip, uv and conda"
-        case .rustGo: "Cargo target folders and registry, Go module and build caches"
-        case .jvm: "Gradle, Maven and Android build output and caches"
-        case .languages: "Flutter, Ruby, PHP, .NET, Elixir, Haskell, Zig, CMake, Terraform, game engines"
-        case .ai: "Coding assistant transcripts and logs, local model downloads"
-        case .tools: "Homebrew, IDE caches, test browsers, Electron and node-gyp"
-        case .system: "App logs"
+        case .java: "Gradle, Maven and sbt build output and caches"
+        case .android: "SDK, build and Android Studio caches"
+        case .flutter: "Flutter build output and the pub cache"
+        case .dotnet: "bin and obj folders and NuGet packages"
+        case .php: "Composer vendor folders and cache"
+        case .ruby: "Bundler, rbenv and gem caches"
+        case .buildTools: "Elixir, Haskell, Zig, CMake, Terraform and Bazel"
+        case .gameEngines: "Unity, Unreal and Godot caches"
+        case .claude: "Old transcripts, checkpoints and debug logs, memory is kept"
+        case .codex: "Logs, caches and old sessions, config and history are kept"
+        case .aiModels: "Hugging Face and LM Studio downloads, Ollama logs"
+        case .editors: "VS Code, Cursor and JetBrains caches and logs"
+        case .homebrew: "Downloaded bottles and source archives"
+        case .testBrowsers: "Playwright, Cypress and Puppeteer browsers"
+        case .logs: "App logs, crash reports are kept"
         }
     }
 
@@ -47,13 +85,24 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .xcode: .hammerFill
         case .javascript: .shippingboxFill
+        case .rust: .gearshape2Fill
+        case .go: .hareFill
         case .python: .scroll
-        case .rustGo: .gearshape2Fill
-        case .jvm: .cupAndSaucerFill
-        case .languages: .curlybraces
-        case .ai: .sparkles
-        case .tools: .wrenchAndScrewdriverFill
-        case .system: .externaldriveFill
+        case .java: .cupAndSaucerFill
+        case .android: .smartphone
+        case .flutter: .wind
+        case .dotnet: .curlybraces
+        case .php: .chevronLeftForwardslashChevronRight
+        case .ruby: .diamondFill
+        case .buildTools: .wrenchAndScrewdriverFill
+        case .gameEngines: .gamecontrollerFill
+        case .claude: .asteriskCircleFill
+        case .codex: .appleTerminalFill
+        case .aiModels: .brain
+        case .editors: .curlybracesSquareFill
+        case .homebrew: .mugFill
+        case .testBrowsers: .safariFill
+        case .logs: .textDocumentFill
         }
     }
 
@@ -61,13 +110,24 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .xcode: .blue
         case .javascript: .green
+        case .rust: .red
+        case .go: .cyan
         case .python: .indigo
-        case .rustGo: .red
-        case .jvm: .brown
-        case .languages: .purple
-        case .ai: .orange
-        case .tools: .cyan
-        case .system: .gray
+        case .java: .brown
+        case .android: .green
+        case .flutter: .blue
+        case .dotnet: .purple
+        case .php: .indigo
+        case .ruby: .red
+        case .buildTools: .gray
+        case .gameEngines: .purple
+        case .claude: .orange
+        case .codex: .gray
+        case .aiModels: .pink
+        case .editors: .blue
+        case .homebrew: .orange
+        case .testBrowsers: .teal
+        case .logs: .gray
         }
     }
 }

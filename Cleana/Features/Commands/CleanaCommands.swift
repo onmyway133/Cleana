@@ -36,7 +36,7 @@ struct CleanaCommands: Commands {
         CommandGroup(before: .sidebar) {
             Button("Smart Scan") { actions?.route.wrappedValue = .scan }
                 .keyboardShortcut("0")
-            ForEach(Array(CleanCategory.allCases.prefix(9).enumerated()), id: \.element) { index, category in
+            ForEach(Array(store.visibleCategories.prefix(9).enumerated()), id: \.element) { index, category in
                 Button(category.title) { actions?.route.wrappedValue = .category(category) }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
             }
