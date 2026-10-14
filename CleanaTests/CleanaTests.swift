@@ -194,6 +194,17 @@ struct UninstallTests {
         #expect(!UninstallSafety.isRemovable(caches.appending(path: "com.foo/inner"), app: app, allowedFolders: [caches]))
     }
 
+    @Test func shortReasonPerItem() {
+        let container = URL(filePath: "/Users/dev/Library/Containers/uk.foo/", directoryHint: .isDirectory)
+        let message = """
+        uk.foo: mv: rename /Users/dev/Library/Containers/uk.foo/ to /Users/dev/.Trash/Foo/2 uk.foo: Operation not permitted
+        mv: /Library/Other: Permission denied
+        """
+        #expect(AppUninstaller.reason(for: container, in: message) == "Operation not permitted")
+        #expect(AppUninstaller.reason(for: URL(filePath: "/Library/Missing"), in: "User canceled.") == "User canceled.")
+        #expect(AppUninstaller.reason(for: URL(filePath: "/Library/Missing"), in: "") == "Couldn't move it")
+    }
+
     @Test func uninstallsFakeAppAndLeftovers() async throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")

@@ -8,14 +8,21 @@ struct AppUninstaller {
 
     struct Outcome {
         var removed: [Leftover] = []
-        var failures: [String] = []
+        var failures: [Failure] = []
         var freed: Int64 { removed.reduce(0) { $0 + $1.size } }
+    }
+
+    /// An item that's still on disk, with a short reason.
+    struct Failure: Identifiable, Hashable {
+        let url: URL
+        let reason: String
+        var id: URL { url }
     }
 
     func uninstall(_ app: InstalledApp, items: [Leftover], allowedFolders: [URL]) async -> Outcome {
         var outcome = Outcome()
         let safe = items.filter { UninstallSafety.isRemovable($0.url, app: app, allowedFolders: allowedFolders) }
-        outcome.failures += items.filter { !safe.contains($0) }.map { "\($0.url.lastPathComponent): not in a known app data folder" }
+        outcome.failures += items.filter { !safe.contains($0) }.map { Failure(url: $0.url, reason: "Not in a known app data folder") }
 
         await quit(app)
 
@@ -32,18 +39,29 @@ struct AppUninstaller {
         }
 
         if !needsAdmin.isEmpty {
-            var message = "Couldn't move it"
+            var message = ""
             do { try AdminBatch.moveToTrash(needsAdmin.map(\.url), label: app.name, home: home) } catch { message = error.localizedDescription }
             // Judge each item by whether it's gone, since the batch keeps going past failures.
             for item in needsAdmin {
                 if FileManager.default.fileExists(atPath: item.url.path(percentEncoded: false)) {
-                    outcome.failures.append("\(item.url.lastPathComponent): \(message)")
+                    outcome.failures.append(Failure(url: item.url, reason: Self.reason(for: item.url, in: message)))
                 } else {
                     outcome.removed.append(item)
                 }
             }
         }
         return outcome
+    }
+
+    /// The shell's complaint about this path, like "Operation not permitted", rather than the whole batch output.
+    static func reason(for url: URL, in message: String) -> String {
+        let path = url.path(percentEncoded: false).trimmingSuffix("/")
+        let lines = message.split(whereSeparator: \.isNewline).map(String.init)
+        if let line = lines.first(where: { $0.contains(path) }), let range = line.range(of: ": ", options: .backwards) {
+            return String(line[range.upperBound...]).trimmingCharacters(in: .whitespaces)
+        }
+        let first = lines.first?.trimmingCharacters(in: .whitespaces) ?? ""
+        return first.isEmpty ? "Couldn't move it" : first
     }
 
     /// Asks the app and its helpers to quit, then forces them after a few seconds.
@@ -80,7 +98,8 @@ enum AdminBatch {
             }
             lines.append("mv -f \(quote(path)) \(quote("\(trash)/\(index + 1) \(url.lastPathComponent)")) || status=1")
         }
-        lines.append("chown -R \(getuid()) \(quote(trash))")
+        // App Store bundles refuse the ownership change, which is harmless and would flood the error.
+        lines.append("chown -R \(getuid()) \(quote(trash)) 2>/dev/null")
         lines.append("exit $status")
         try run(lines.joined(separator: "; "))
     }

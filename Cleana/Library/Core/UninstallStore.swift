@@ -31,7 +31,7 @@ final class UninstallStore {
     struct Outcome {
         let appName: String
         let freed: Int64
-        let failures: [String]
+        let failures: [AppUninstaller.Failure]
     }
 
     var selectedApp: InstalledApp? { apps.first { $0.id == selectedAppID } }

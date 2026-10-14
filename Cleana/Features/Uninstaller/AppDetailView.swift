@@ -8,7 +8,7 @@ struct AppDetailView: View {
 
     var body: some View {
         if let outcome = store.lastOutcome {
-            OutcomeView(outcome: outcome) { store.dismissOutcome() }
+            OutcomeView(outcome: outcome, hasFullDiskAccess: store.hasFullDiskAccess) { store.dismissOutcome() }
         } else if let app = store.selectedApp {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -95,20 +95,18 @@ struct AppDetailView: View {
 /// Result after an uninstall.
 private struct OutcomeView: View {
     let outcome: UninstallStore.Outcome
+    let hasFullDiskAccess: Bool
     let done: () -> Void
+    @State private var showsFailures = false
 
     var body: some View {
         VStack(spacing: 18) {
             OrbView(mode: .done, size: 160)
             Text("\(outcome.appName) uninstalled").font(.title.weight(.bold))
-            Text(outcome.failures.isEmpty ? "\(outcome.freed.byteText) moved to the Trash." : "\(outcome.freed.byteText) moved to the Trash. \(outcome.failures.count) items couldn't be removed.")
+            Text("\(outcome.freed.byteText) moved to the Trash.")
                 .foregroundStyle(.secondary)
             if !outcome.failures.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(outcome.failures.prefix(6), id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary) }
-                }
-                .padding(12)
-                .glassEffect(.regular, in: .rect(cornerRadius: 14))
+                failureSummary
             }
             Button("Done", systemSymbol: .checkmark, action: done)
                 .buttonStyle(.glassProminent)
@@ -117,5 +115,114 @@ private struct OutcomeView: View {
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .sheet(isPresented: $showsFailures) {
+            FailuresSheet(failures: outcome.failures, hasFullDiskAccess: hasFullDiskAccess)
+        }
+    }
+
+    private var failureSummary: some View {
+        HStack(spacing: 10) {
+            Image(systemSymbol: .exclamationmarkTriangleFill)
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            Text("^[\(outcome.failures.count) item](inflect: true) couldn't be removed")
+            Button("Show Details") { showsFailures = true }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
+        .glassEffect(.regular.tint(.orange.opacity(0.12)), in: .capsule)
+    }
+}
+
+/// The items an uninstall left on disk, each with its reason.
+private struct FailuresSheet: View {
+    let failures: [AppUninstaller.Failure]
+    let hasFullDiskAccess: Bool
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Items Not Removed").font(.title2.weight(.bold))
+                Text("These are still on disk. You can remove them in Finder.")
+                    .foregroundStyle(.secondary)
+            }
+            ScrollView {
+                VStack(spacing: 6) {
+                    ForEach(failures) { FailureRow(failure: $0) }
+                }
+            }
+            .frame(minHeight: 120, maxHeight: 360)
+            if !hasFullDiskAccess {
+                accessHint
+            }
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24)
+        .frame(width: 560)
+    }
+
+    private var accessHint: some View {
+        HStack(spacing: 12) {
+            Image(systemSymbol: .lockShieldFill)
+                .tile(color: .orange, size: 28)
+                .accessibilityHidden(true)
+            Text("Protected app data usually needs Full Disk Access to remove.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Open Settings") { FullDiskAccess.openSettings() }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
+        }
+        .padding(12)
+        .glassEffect(.regular.tint(.orange.opacity(0.12)), in: .rect(cornerRadius: 16))
+    }
+}
+
+private struct FailureRow: View {
+    let failure: AppUninstaller.Failure
+    @State private var isHovered = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: failure.url.path(percentEncoded: false)))
+                .resizable()
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(failure.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
+                Text(failure.url.deletingLastPathComponent().path(percentEncoded: false).abbreviatingHome(FileManager.default.homeDirectoryForCurrentUser))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text(failure.reason)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .lineLimit(2)
+                    .textSelection(.enabled)
+            }
+            Spacer(minLength: 8)
+            Button("Show in Finder", systemSymbol: .folder) {
+                NSWorkspace.shared.activateFileViewerSelecting([failure.url])
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .help("Show in Finder")
+        }
+        .padding(10)
+        .background(isHovered ? AnyShapeStyle(.quaternary.opacity(0.6)) : AnyShapeStyle(.quaternary.opacity(0.3)), in: .rect(cornerRadius: 12))
+        .onHover { isHovered = $0 }
     }
 }
