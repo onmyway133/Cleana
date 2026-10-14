@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Image {
     /// White glyph on a colored rounded square, like System Settings.
-    func bordered(color: Color, size: CGFloat) -> some View {
+    func tile(color: Color, size: CGFloat) -> some View {
         resizable()
             .scaledToFit()
             .fontWeight(.semibold)

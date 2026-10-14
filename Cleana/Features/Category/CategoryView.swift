@@ -30,7 +30,7 @@ struct CategoryView: View {
     private var header: some View {
         HStack(spacing: 14) {
             Image(systemSymbol: category.symbol)
-                .bordered(color: category.color, size: 48)
+                .tile(color: category.color, size: 48)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(category.title).font(.title2.weight(.bold))
@@ -55,7 +55,7 @@ struct CategoryView: View {
     private var emptyState: some View {
         HStack(spacing: 12) {
             Image(systemSymbol: .magnifyingglass)
-                .bordered(color: .accentColor, size: 28)
+                .tile(color: .accentColor, size: 28)
             Text("Run a scan to see what can be cleaned.")
                 .foregroundStyle(.secondary)
             Spacer()

@@ -35,7 +35,7 @@ struct TargetCard: View {
                 .disabled(items.isEmpty)
                 .accessibilityLabel("Select all \(target.title)")
             Image(systemSymbol: target.symbol)
-                .bordered(color: target.category.color, size: 30)
+                .tile(color: target.category.color, size: 30)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(target.title).font(.headline)

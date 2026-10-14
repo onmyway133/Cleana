@@ -6,6 +6,12 @@ struct GeneralPane: View {
 
     var body: some View {
         Form {
+            #if STANDALONE
+            Section {
+                PlanRow()
+            }
+            #endif
+
             Section("Startup") {
                 LaunchAtLogin.Toggle("Launch at login")
             }

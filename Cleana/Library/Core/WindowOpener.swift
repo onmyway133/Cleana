@@ -5,6 +5,9 @@ import SwiftUI
 @MainActor
 final class WindowOpener {
     static let shared = WindowOpener()
+    static let onboardingID = "onboarding"
+    static let paywallID = "paywall"
+
     var openWindow: OpenWindowAction?
 
     func showMain() {
@@ -14,5 +17,11 @@ final class WindowOpener {
         } else {
             openWindow?(id: "main")
         }
+    }
+
+    /// Opens or focuses a single-instance window such as the paywall.
+    func show(id: String) {
+        NSApp.activate()
+        openWindow?(id: id)
     }
 }

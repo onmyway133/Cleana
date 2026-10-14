@@ -57,7 +57,7 @@ struct SidebarRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemSymbol: symbol)
-                .bordered(color: color, size: 24)
+                .tile(color: color, size: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).lineLimit(1)

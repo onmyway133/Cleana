@@ -14,7 +14,7 @@ struct CategoryCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Image(systemSymbol: category.symbol)
-                        .bordered(color: category.color, size: 34)
+                        .tile(color: category.color, size: 34)
                         .accessibilityHidden(true)
                     Spacer()
                     if selectedSize > 0 {

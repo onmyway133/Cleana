@@ -84,7 +84,7 @@ final class CleanStore {
     // MARK: - Scan
 
     func scan() {
-        guard !phase.isBusy else { return }
+        guard !phase.isBusy, Plan.shared.allowsScan() else { return }
         work?.cancel()
         phase = .scanning
         progress = 0

@@ -17,6 +17,8 @@ packages:
   SFSafeSymbols:
     url: https://github.com/SFSafeSymbols/SFSafeSymbols
     from: 7.0.0
+  ReuseAcross:
+    path: ../Reuse/ReuseAcross
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -35,6 +37,7 @@ targets:
       - package: LaunchAtLogin
       - package: KeyboardShortcuts
       - package: SFSafeSymbols
+      - package: ReuseAcross
     info:
       path: Cleana/Info.plist
       properties:

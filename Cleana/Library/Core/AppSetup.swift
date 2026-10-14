@@ -1,7 +1,8 @@
 import Foundation
 import KeyboardShortcuts
+import ReuseAcross
 
-/// One-time launch work: updater, global shortcuts.
+/// One-time launch work: install tracking, license, updater, global shortcuts.
 @MainActor
 enum AppSetup {
     private static var didRun = false
@@ -14,8 +15,12 @@ enum AppSetup {
             WindowOpener.shared.showMain()
         }
 
+        VersionManager.shared.track()
+
         #if STANDALONE
         SparkleService.shared.setup()
+        LicenseService.shared.setup()
+        await LicenseService.shared.validate()
         #endif
 
         #if DEBUG

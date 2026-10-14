@@ -74,7 +74,7 @@ struct AppDetailView: View {
     private var accessBanner: some View {
         HStack(spacing: 12) {
             Image(systemSymbol: .lockShieldFill)
-                .bordered(color: .orange, size: 30)
+                .tile(color: .orange, size: 30)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Grant Full Disk Access to include app data").font(.headline)
