@@ -89,6 +89,42 @@ struct ProjectIndexTests {
     }
 }
 
+struct XcodeDerivedDataTests {
+    @Test func readsLocationPreference() {
+        #expect(XcodeDerivedData.Location(preference: nil) == .standard)
+        #expect(XcodeDerivedData.Location(preference: "") == .standard)
+        #expect(XcodeDerivedData.Location(preference: "DerivedData") == .relative("DerivedData"))
+        #expect(XcodeDerivedData.Location(preference: "Build/DD/") == .relative("Build/DD"))
+        #expect(XcodeDerivedData.Location(preference: "/Volumes/Fast/DD") == .absolute(URL(filePath: "/Volumes/Fast/DD", directoryHint: .isDirectory)))
+        #expect(XcodeDerivedData.Location(preference: "/x").projectRule == nil)
+    }
+
+    @Test func findsRelativeDerivedDataNextToProjects() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        func make(_ path: String) throws { try fm.createDirectory(at: root.appending(path: path), withIntermediateDirectories: true) }
+        func write(_ path: String, _ plist: [String: Any]) throws {
+            let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+            try data.write(to: root.appending(path: path))
+        }
+
+        try make("App/App.xcodeproj")
+        try make("App/DerivedData/Build")
+        try write("App/DerivedData/info.plist", ["WorkspacePath": root.appending(path: "App/App.xcodeproj").path(percentEncoded: false)])
+        try make("Kit/Kit.xcworkspace")
+        try make("Kit/DerivedData")          // no info.plist: not made by Xcode
+        try make("Notes/DerivedData")
+        try write("Notes/DerivedData/info.plist", [:])  // no project marker next to it
+
+        let rule = try #require(XcodeDerivedData.Location.relative("DerivedData").projectRule)
+        let index = await ProjectIndex.build(roots: [root], rules: [rule])
+        let found = index.artifacts(for: [rule])
+        #expect(found.map { $0.deletingLastPathComponent().lastPathComponent } == ["App"])
+        #expect(XcodeDerivedData.workspace(of: found[0])?.lastPathComponent == "App.xcodeproj")
+    }
+}
+
 struct RemovalTests {
     let fm = FileManager.default
 

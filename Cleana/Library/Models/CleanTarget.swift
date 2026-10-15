@@ -43,6 +43,8 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         case paths([String])
         /// Build output and dependency folders inside projects under the user's project folders.
         case projectArtifacts([ProjectRule])
+        /// Xcode Derived Data, wherever Xcode's Locations setting puts it.
+        case xcodeDerivedData
         /// Simulators from `simctl`, either the ones the installed Xcode no longer supports or the usable ones.
         case simulators(available: Bool)
     }

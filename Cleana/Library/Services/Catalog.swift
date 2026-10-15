@@ -7,8 +7,11 @@ nonisolated enum Catalog {
     /// Every project rule, so one walk over the project folders serves all targets.
     static var projectRules: [ProjectRule] {
         targets.flatMap { target -> [ProjectRule] in
-            if case let .projectArtifacts(rules) = target.source { return rules }
-            return []
+            switch target.source {
+            case let .projectArtifacts(rules): rules
+            case .xcodeDerivedData: XcodeDerivedData.location.projectRule.map { [$0] } ?? []
+            default: []
+            }
         }
     }
 
@@ -21,7 +24,7 @@ nonisolated enum Catalog {
             id: "xcode.derivedData", category: .xcode,
             title: "Derived Data", subtitle: "Build products and indexes, rebuilt on next build",
             symbol: .hammerFill,
-            source: .contents(["Library/Developer/Xcode/DerivedData"])
+            source: .xcodeDerivedData
         ),
         CleanTarget(
             id: "xcode.deviceSupport", category: .xcode,
@@ -126,4 +129,48 @@ nonisolated enum Catalog {
             source: .paths(["Library/Caches/Yarn", ".yarn/berry/cache", ".bun/install/cache", ".cache/node/corepack"])
         ),
     ]
+}
+
+/// Where Xcode keeps Derived Data, from the Locations setting it stores as `IDECustomDerivedDataLocation`.
+nonisolated enum XcodeDerivedData {
+    /// The default location, relative to home. Always scanned, since builds from before a settings change stay there.
+    static let defaultPath = "Library/Developer/Xcode/DerivedData"
+
+    enum Location: Equatable, Sendable {
+        case standard
+        /// A custom folder holding one subfolder per workspace, like the default location.
+        case absolute(URL)
+        /// A folder name Xcode creates next to each workspace, like `DerivedData` beside `App.xcodeproj`.
+        case relative(String)
+
+        init(preference: String?) {
+            let value = (preference ?? "").trimmingCharacters(in: .whitespaces).trimmingSuffix("/")
+            if value.isEmpty {
+                self = .standard
+            } else if value.hasPrefix("/") || value.hasPrefix("~") {
+                self = .absolute(URL(filePath: (value as NSString).expandingTildeInPath, directoryHint: .isDirectory))
+            } else {
+                self = .relative(value)
+            }
+        }
+
+        /// The rule that finds relative Derived Data folders. Xcode writes an `info.plist` into each one.
+        var projectRule: ProjectRule? {
+            guard case let .relative(folder) = self else { return nil }
+            return ProjectRule(markers: ["*.xcodeproj", "*.xcworkspace"], folders: [folder], requiredInside: "info.plist")
+        }
+    }
+
+    static var location: Location {
+        let value = CFPreferencesCopyAppValue("IDECustomDerivedDataLocation" as CFString, "com.apple.dt.Xcode" as CFString)
+        return Location(preference: value as? String)
+    }
+
+    /// The workspace or project a Derived Data folder was built for, from the `WorkspacePath` Xcode records in it.
+    static func workspace(of folder: URL) -> URL? {
+        guard let data = try? Data(contentsOf: folder.appending(path: "info.plist")),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let path = plist["WorkspacePath"] as? String, !path.isEmpty else { return nil }
+        return URL(filePath: path)
+    }
 }

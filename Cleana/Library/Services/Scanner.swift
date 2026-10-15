@@ -30,6 +30,8 @@ nonisolated struct Scanner: Sendable {
             let urls = await projects.value.artifacts(for: rules)
             let home = home
             items = await measure(urls, detail: { $0.deletingLastPathComponent().path(percentEncoded: false).abbreviatingHome(home) })
+        case .xcodeDerivedData:
+            items = await derivedData()
         case let .simulators(available):
             items = await simulators(available: available)
         }
@@ -79,6 +81,43 @@ nonisolated struct Scanner: Sendable {
 
     private func exists(_ url: URL) -> Bool {
         FileManager.default.fileExists(atPath: url.path(percentEncoded: false))
+    }
+
+    // MARK: - Derived Data
+
+    /// Derived Data in the default location plus wherever Xcode's settings put it now,
+    /// named after the workspace each folder was built for.
+    private func derivedData() async -> [ScanItem] {
+        var urls = children(of: home.appending(path: XcodeDerivedData.defaultPath))
+        let location = XcodeDerivedData.location
+        switch location {
+        case .standard:
+            break
+        case let .absolute(folder):
+            urls += children(of: folder)
+        case .relative:
+            if let rule = location.projectRule {
+                urls += await projects.value.artifacts(for: [rule])
+            }
+        }
+        var seen = Set<String>()
+        urls = urls.filter { seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted }
+
+        let home = home
+        let items = await measure(urls)
+        return items.map { item in
+            guard let workspace = XcodeDerivedData.workspace(of: item.url) else { return item }
+            let folder = workspace.deletingLastPathComponent().path(percentEncoded: false).abbreviatingHome(home)
+            let exists = FileManager.default.fileExists(atPath: workspace.path(percentEncoded: false))
+            return ScanItem(
+                url: item.url,
+                name: workspace.deletingPathExtension().lastPathComponent,
+                detail: exists ? folder : "Project removed · \(folder)",
+                size: item.size,
+                lastModified: item.lastModified,
+                removal: item.removal
+            )
+        }
     }
 
     // MARK: - Simulators
