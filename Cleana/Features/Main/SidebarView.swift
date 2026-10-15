@@ -5,6 +5,7 @@ struct SidebarView: View {
     @Binding var route: Route?
     @Environment(CleanStore.self) private var store
     @State private var storage = StorageStore.shared
+    @State private var spaceMap = SpaceMapStore.shared
 
     var body: some View {
         List(selection: $route) {
@@ -14,6 +15,8 @@ struct SidebarView: View {
                 .tag(Route.uninstaller)
             SidebarRow(title: "Storage", subtitle: storageSubtitle, symbol: .internaldriveFill, color: .blue, size: nil)
                 .tag(Route.storage)
+            SidebarRow(title: "Space Map", subtitle: spaceMapSubtitle, symbol: .squareGrid3x3Fill, color: .green, size: nil)
+                .tag(Route.spaceMap)
 
             ForEach(CleanCategory.Group.allCases) { group in
                 let categories = store.visibleCategories(in: group)
@@ -46,6 +49,11 @@ struct SidebarView: View {
 
     private var storageSubtitle: String? {
         storage.startup.map { "\($0.available.byteText) available" }
+    }
+
+    private var spaceMapSubtitle: String? {
+        if spaceMap.phase == .scanning { return "Mapping…" }
+        return spaceMap.root.map { "\($0.size.byteText) in Home" }
     }
 
     private var scanSubtitle: String? {
