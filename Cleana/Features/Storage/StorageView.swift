@@ -56,13 +56,11 @@ struct StorageView: View {
                 Text("How much space your disks use and have left.").foregroundStyle(.secondary)
             }
             Spacer()
-            Button { storage.refresh() } label: {
-                Label("Refresh", systemSymbol: .arrowClockwise)
-                    .labelStyle(.iconOnly)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .help("Refresh")
+            Button("Refresh", systemSymbol: .arrowClockwise) { storage.refresh() }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .help("Check disk space again")
         }
     }
 
@@ -142,14 +140,11 @@ struct VolumeCard: View {
                     .buttonStyle(.glassProminent)
                     .buttonBorderShape(.capsule)
             }
-            Button {
-                NSWorkspace.shared.open(volume.url)
-            } label: {
-                Label("Open in Finder", systemSymbol: .folder).labelStyle(.iconOnly)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .help("Open in Finder")
+            Button("Show in Finder", systemSymbol: .folder) { NSWorkspace.shared.open(volume.url) }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .help("Show in Finder")
             if let eject {
                 Button(action: eject) {
                     Label("Eject", systemSymbol: .ejectFill).labelStyle(.iconOnly)
@@ -159,6 +154,7 @@ struct VolumeCard: View {
                 .help("Eject \(volume.name)")
             }
         }
+        .controlSize(.large)
     }
 
     private var legend: some View {
