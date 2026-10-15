@@ -47,7 +47,7 @@ struct AppUninstaller {
             report(.trashing(done: index, total: trashable.count, current: item))
             do {
                 if item.kind == .launchItems { await unloadUserAgent(item.url) }
-                try FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
+                try await Self.trash(item.url)
                 outcome.removed.append(item)
                 removed(item)
             } catch {
@@ -97,6 +97,12 @@ struct AppUninstaller {
             if Task.isCancelled { return }
         }
         running.filter { !$0.isTerminated }.forEach { $0.forceTerminate() }
+    }
+
+    /// Off the main actor, so the progress banner and row fades keep animating between items.
+    @concurrent
+    private nonisolated static func trash(_ url: URL) async throws {
+        try FileManager.default.trashItem(at: url, resultingItemURL: nil)
     }
 
     private func unloadUserAgent(_ plist: URL) async {
