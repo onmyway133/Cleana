@@ -290,3 +290,31 @@ struct ScanLimitTests {
         #expect(used.recording(at: tomorrow, calendar: calendar).count == 1)
     }
 }
+
+struct StorageVolumeTests {
+    func volume(total: Int64, important: Int64, now: Int64) -> StorageVolume {
+        StorageVolume(url: URL(filePath: "/"), name: "Disk", total: total, availableForImportantUsage: important,
+                      availableNow: now, isStartup: true, isInternal: true, isEjectable: false)
+    }
+
+    @Test func purgeableCountsAsAvailable() {
+        let disk = volume(total: 1000, important: 400, now: 300)
+        #expect(disk.available == 400)
+        #expect(disk.used == 600)
+        #expect(disk.purgeable == 100)
+        #expect(disk.freeNow == 300)
+    }
+
+    @Test func fallsBackWhenImportantUsageIsZero() {
+        let image = volume(total: 1000, important: 0, now: 250)
+        #expect(image.available == 250)
+        #expect(image.used == 750)
+        #expect(image.purgeable == 0)
+    }
+
+    @Test func levelFollowsFreeSpace() {
+        #expect(volume(total: 100, important: 50, now: 50).level == .normal)
+        #expect(volume(total: 100, important: 15, now: 15).level == .low)
+        #expect(volume(total: 100, important: 5, now: 5).level == .critical)
+    }
+}

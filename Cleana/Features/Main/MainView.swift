@@ -1,3 +1,4 @@
+import AppKit
 import SFSafeSymbols
 import SwiftUI
 
@@ -27,7 +28,13 @@ struct MainView: View {
             #if DEBUG
             if let pane = UserDefaults.standard.string(forKey: "debug.settings").flatMap(SettingsPane.init) { route = .settings(pane) }
             if UserDefaults.standard.string(forKey: "debug.uninstall") != nil { route = .uninstaller }
+            if UserDefaults.standard.string(forKey: "debug.storage") != nil { route = .storage }
             #endif
+        }
+        // Cleaning frees space and the app may have been away while disks changed.
+        .onChange(of: store.phase) { StorageStore.shared.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            StorageStore.shared.refresh()
         }
         .focusedSceneValue(\.mainActions, MainActions(route: $route, requestClean: requestClean))
     }
@@ -37,6 +44,7 @@ struct MainView: View {
         switch route ?? .scan {
         case .scan: HomeView(route: $route, requestClean: requestClean)
         case .uninstaller: UninstallerView()
+        case .storage: StorageView(route: $route)
         case let .category(category): CategoryView(category: category)
         case let .settings(pane): SettingsDetailView(pane: pane)
         }
@@ -55,7 +63,7 @@ struct MainView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
-            if case .uninstaller = route { } else if case .settings = route { } else if store.phase.isBusy {
+            if case .uninstaller = route { } else if case .storage = route { } else if case .settings = route { } else if store.phase.isBusy {
                 Button { store.cancel() } label: { Label("Stop", systemSymbol: .stopFill) }
                     .help("Stop (⌘.)")
             } else {

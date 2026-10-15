@@ -4,6 +4,7 @@ import Foundation
 enum Route: Hashable {
     case scan
     case uninstaller
+    case storage
     case category(CleanCategory)
     case settings(SettingsPane)
 }

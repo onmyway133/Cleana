@@ -4,6 +4,7 @@ import SwiftUI
 struct SidebarView: View {
     @Binding var route: Route?
     @Environment(CleanStore.self) private var store
+    @State private var storage = StorageStore.shared
 
     var body: some View {
         List(selection: $route) {
@@ -11,6 +12,8 @@ struct SidebarView: View {
                 .tag(Route.scan)
             SidebarRow(title: "Uninstaller", subtitle: nil, symbol: .xmarkBinFill, color: .red, size: nil)
                 .tag(Route.uninstaller)
+            SidebarRow(title: "Storage", subtitle: storageSubtitle, symbol: .internaldriveFill, color: .blue, size: nil)
+                .tag(Route.storage)
 
             ForEach(CleanCategory.Group.allCases) { group in
                 let categories = store.visibleCategories(in: group)
@@ -39,6 +42,10 @@ struct SidebarView: View {
         }
         .listStyle(.sidebar)
         .animation(.smooth, value: store.visibleCategories)
+    }
+
+    private var storageSubtitle: String? {
+        storage.startup.map { "\($0.available.byteText) available" }
     }
 
     private var scanSubtitle: String? {
