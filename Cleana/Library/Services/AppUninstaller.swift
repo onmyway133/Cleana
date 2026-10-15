@@ -58,8 +58,9 @@ struct AppUninstaller {
         if !needsAdmin.isEmpty {
             if Task.isCancelled { outcome.wasStopped = true; return outcome }
             report(.waitingForAdmin(count: needsAdmin.count))
-            // The prompt blocks the main thread, so let the banner draw first.
-            try? await Task.sleep(for: .milliseconds(100))
+            // The prompt blocks the main thread, so let the banner's slide-in (`.smooth`, 0.5s) finish first,
+            // or it freezes mid-flight on top of the header.
+            try? await Task.sleep(for: .milliseconds(600))
             var message = ""
             do { try AdminBatch.moveToTrash(needsAdmin.map(\.url), label: app.name, home: home) } catch { message = error.localizedDescription }
             // Judge each item by whether it's gone, since the batch keeps going past failures.
