@@ -140,6 +140,7 @@ struct VolumeCard: View {
             if isHero, let freeUpSpace {
                 Button("Free Up Space", systemSymbol: .sparkles, action: freeUpSpace)
                     .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
             }
             Button {
                 NSWorkspace.shared.open(volume.url)
