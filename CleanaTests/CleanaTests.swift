@@ -384,3 +384,92 @@ struct StorageVolumeTests {
         #expect(volume(total: 100, important: 5, now: 5).level == .critical)
     }
 }
+
+/// Rules every catalog entry must follow, so a bad entry fails here instead of on a user's disk.
+struct CatalogRuleTests {
+    let home = URL(filePath: "/Users/dev")
+
+    /// Folders too broad to ever be a target or hold one as a direct child of a `contents` source.
+    let tooBroad: Set<String> = [
+        "Library", "Library/Caches", "Library/Application Support", "Library/Containers", "Library/Preferences",
+        "Documents", "Desktop", "Downloads", ".config", ".local", ".local/share", ".cache",
+    ]
+
+    struct Entry {
+        let target: String
+        let path: String
+        /// Names under `path` that this entry leaves alone.
+        var excluding: Set<String> = []
+    }
+
+    /// Every home-relative path the catalog points at.
+    var entries: [Entry] {
+        Catalog.targets.flatMap { target -> [Entry] in
+            switch target.source {
+            case let .contents(paths, excluding), let .grandchildren(paths, excluding):
+                paths.map { Entry(target: target.id, path: $0, excluding: excluding) }
+            case let .paths(paths):
+                paths.map { Entry(target: target.id, path: $0) }
+            case .xcodeDerivedData:
+                [Entry(target: target.id, path: XcodeDerivedData.defaultPath)]
+            case .projectArtifacts, .simulators:
+                []
+            }
+        }
+    }
+
+    func components(_ path: String) -> [Substring] {
+        // A trailing glob like `AndroidStudio*` compares by the part before the star.
+        path.split(separator: "*", maxSplits: 1).first.map { $0.split(separator: "/") } ?? []
+    }
+
+    @Test func idsAreUnique() {
+        let ids = Catalog.targets.map(\.id)
+        #expect(Set(ids).count == ids.count)
+    }
+
+    @Test func pathsAreRelativeAndRemovable() {
+        for entry in entries {
+            #expect(!entry.path.isEmpty, "\(entry.target)")
+            #expect(!entry.path.hasPrefix("/"), "\(entry.target): \(entry.path)")
+            #expect(!entry.path.split(separator: "/").contains(".."), "\(entry.target): \(entry.path)")
+            #expect(!tooBroad.contains(entry.path), "\(entry.target): \(entry.path) is too broad")
+            #expect(!Safety.protectedPaths.contains(entry.path), "\(entry.target): \(entry.path) is protected")
+            let child = home.appending(path: entry.path.replacing("*", with: "x")).appending(path: "item")
+            #expect(Safety.isRemovable(child, home: home), "\(entry.target): \(entry.path)")
+        }
+    }
+
+    @Test func targetsDontOverlap() {
+        let all = entries
+        for (i, a) in all.enumerated() {
+            for b in all[(i + 1)...] {
+                let ca = components(a.path), cb = components(b.path)
+                let (outer, inner, innerParts) = ca.count <= cb.count ? (a, b, cb) : (b, a, ca)
+                let outerParts = components(outer.path)
+                guard innerParts.starts(with: outerParts) else { continue }
+                // Fine when the outer entry skips the child the inner entry lives in.
+                if innerParts.count > outerParts.count, outer.excluding.contains(String(innerParts[outerParts.count])) { continue }
+                Issue.record("\(a.target) \(a.path) overlaps \(b.target) \(b.path)")
+            }
+        }
+    }
+
+    @Test func projectFoldersAreArtifactsOnly() {
+        let forbidden: Set<String> = [".git", "src", "Sources", ".", "..", ""]
+        for rule in Catalog.projectRules {
+            #expect(!rule.markers.isEmpty)
+            for folder in rule.folders {
+                #expect(!folder.hasPrefix("/"), "\(folder)")
+                #expect(!folder.split(separator: "/").contains(where: { forbidden.contains(String($0)) }), "\(folder)")
+                #expect(!forbidden.contains(folder), "\(folder)")
+            }
+        }
+    }
+
+    @Test func everyCategoryHasTargets() {
+        let used = Set(Catalog.targets.map(\.category))
+        #expect(!Catalog.targets.isEmpty)
+        for category in used { #expect(!Catalog.targets(in: category).isEmpty) }
+    }
+}
