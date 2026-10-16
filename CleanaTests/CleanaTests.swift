@@ -473,3 +473,38 @@ struct CatalogRuleTests {
         for category in used { #expect(!Catalog.targets(in: category).isEmpty) }
     }
 }
+
+struct RemovalCheckTests {
+    let fm = FileManager.default
+
+    @Test func ensureGoneThrowsWhileSomethingIsThere() throws {
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: root) }
+        let file = root.appending(path: "file")
+        fm.createFile(atPath: file.path(percentEncoded: false), contents: Data())
+        #expect(throws: Cleaner.Failure.self) { try Cleaner.ensureGone(file) }
+
+        // A dangling link still counts as there.
+        let link = root.appending(path: "link")
+        try fm.createSymbolicLink(at: link, withDestinationURL: root.appending(path: "missing"))
+        #expect(throws: Cleaner.Failure.self) { try Cleaner.ensureGone(link) }
+
+        try fm.removeItem(at: file)
+        try Cleaner.ensureGone(file)
+    }
+
+    @Test func shellStopsAToolThatRunsTooLong() async throws {
+        let start = ContinuousClock.now
+        await #expect(throws: Shell.TimedOut.self) {
+            _ = try await Shell.run("/bin/sleep", ["5"], timeout: .milliseconds(300))
+        }
+        #expect(ContinuousClock.now - start < .seconds(3))
+    }
+
+    @Test func shellReturnsOutputAndStatus() async throws {
+        let data = try await Shell.run("/bin/echo", ["hi"])
+        #expect(String(decoding: data, as: UTF8.self) == "hi\n")
+        await #expect(throws: Shell.Failure.self) { _ = try await Shell.run("/usr/bin/false", []) }
+    }
+}

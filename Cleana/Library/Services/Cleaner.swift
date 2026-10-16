@@ -12,10 +12,12 @@ nonisolated struct Cleaner: Sendable {
 
     enum Failure: LocalizedError {
         case notAllowed(URL)
+        case stillThere(URL)
 
         var errorDescription: String? {
             switch self {
             case let .notAllowed(url): "Cleana won't remove \(url.path(percentEncoded: false))"
+            case .stillThere: "Still there after removing it"
             }
         }
     }
@@ -35,6 +37,15 @@ nonisolated struct Cleaner: Sendable {
             try FileManager.default.removeItem(at: item.url)
         case let .simulator(udid):
             _ = try await Shell.run("/usr/bin/xcrun", ["simctl", "delete", udid])
+        }
+        // Only count space that really left, in case a removal reported success but the item stayed.
+        try Self.ensureGone(item.url)
+    }
+
+    /// Throws if anything, even a dangling symlink, is still at `url`.
+    static func ensureGone(_ url: URL) throws {
+        if (try? FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false))) != nil {
+            throw Failure.stillThere(url)
         }
     }
 }
