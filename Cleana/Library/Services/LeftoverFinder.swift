@@ -51,9 +51,13 @@ nonisolated struct LeftoverFinder: Sendable {
     ]
 
     func find(_ app: InstalledApp, otherApps: [InstalledApp]) -> [Leftover] {
-        let ids = app.allIDs.filter(Self.isReverseDNS).map { $0.lowercased() }
-        let otherIDs = Set(otherApps.flatMap(\.allIDs).map { $0.lowercased() }).subtracting(ids)
-        let name = Self.matchableName(app.name)
+        let allOtherIDs = Set(otherApps.flatMap(\.allIDs).map { $0.lowercased() })
+        // Another copy with the same id, like Xcode next to Xcode-beta, still uses that id's data.
+        let ids = app.allIDs.filter(Self.isReverseDNS).map { $0.lowercased() }.filter { !allOtherIDs.contains($0) }
+        let otherIDs = allOtherIDs.subtracting(ids)
+        let name = Self.matchableName(app.name).flatMap { name in
+            otherApps.contains { Self.matchableName($0.name) == name } ? nil : name
+        }
         var found: [URL: Leftover] = [:]
 
         func add(_ url: URL, _ root: Root, _ reason: Leftover.Reason, admin: Bool) {
@@ -101,7 +105,8 @@ nonisolated struct LeftoverFinder: Sendable {
         let names = Self.children(of: folder).map(\.lastPathComponent)
         let shared = Set(otherApps.flatMap(\.appGroups))
         var matches = app.appGroups.filter { names.contains($0) && !shared.contains($0) }
-        if app.appGroups.isEmpty, let team = app.teamID {
+        let sharesBundleID = otherApps.contains { $0.bundleID.lowercased() == app.bundleID.lowercased() }
+        if app.appGroups.isEmpty, let team = app.teamID, !sharesBundleID {
             let id = app.bundleID.lowercased()
             matches = names.filter { name in
                 guard name.hasPrefix(team + ".") else { return false }

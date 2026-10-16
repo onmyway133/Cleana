@@ -216,6 +216,39 @@ struct RemovalTests {
 struct LeftoverFinderTests {
     let fm = FileManager.default
 
+    @Test func sameIDCopyKeepsSharedData() throws {
+        let home = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: home) }
+        try fm.createDirectory(at: home.appending(path: "Library/Caches/com.apple.dt.Xcode"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: home.appending(path: "Library/Application Support/Xcode"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: home.appending(path: "Library/Caches/com.apple.dt.Xcode.beta-only"), withIntermediateDirectories: true)
+
+        let beta = InstalledApp(
+            url: URL(filePath: "/Applications/Xcode-beta.app"), name: "Xcode", bundleID: "com.apple.dt.Xcode", version: "27",
+            isAppStore: false, isRootOwned: false, teamID: "APPLE", appGroups: [], embeddedIDs: ["com.apple.dt.Xcode.beta-only"]
+        )
+        let release = InstalledApp(
+            url: URL(filePath: "/Applications/Xcode.app"), name: "Xcode", bundleID: "com.apple.dt.Xcode", version: "26",
+            isAppStore: false, isRootOwned: false, teamID: "APPLE", appGroups: [], embeddedIDs: []
+        )
+        let finder = LeftoverFinder(home: home, systemLibrary: nil, darwinFolders: [])
+        let names = Set(finder.find(beta, otherApps: [release]).map(\.url.lastPathComponent))
+        // Only what belongs to this copy alone; the shared id and shared name stay for the other Xcode.
+        #expect(names == ["com.apple.dt.Xcode.beta-only"])
+        #expect(Set(finder.find(beta, otherApps: []).map(\.url.lastPathComponent)).count == 3)
+    }
+
+    @Test func optionalAppleAppsCanBeRemoved() {
+        let apps = URL(filePath: "/Applications/X.app")
+        #expect(!AppLibrary.isProtected(bundleID: "com.apple.dt.Xcode", url: apps))
+        #expect(!AppLibrary.isProtected(bundleID: "com.apple.iWork.Pages", url: apps))
+        #expect(!AppLibrary.isProtected(bundleID: "com.apple.TestFlight", url: apps))
+        #expect(AppLibrary.isProtected(bundleID: "com.apple.Safari", url: apps))
+        #expect(AppLibrary.isProtected(bundleID: "com.apple.appleseed.FeedbackAssistant", url: apps))
+        #expect(AppLibrary.isProtected(bundleID: "com.apple.dt.Xcode", url: URL(filePath: "/System/Applications/X.app")))
+        #expect(!AppLibrary.isProtected(bundleID: "com.example.App", url: apps))
+    }
+
     func app(_ id: String, name: String, team: String? = "TEAM123", groups: [String] = []) -> InstalledApp {
         InstalledApp(
             url: URL(filePath: "/Applications/\(name).app"), name: name, bundleID: id, version: "1",

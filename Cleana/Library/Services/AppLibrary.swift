@@ -82,10 +82,19 @@ nonisolated enum AppLibrary {
         return Array(Set(ids.filter { !$0.hasPrefix("org.sparkle-project.") })).sorted()
     }
 
-    /// Apple's own apps and Cleana itself are never offered for removal.
+    /// Apple apps people install themselves, from the App Store or developer.apple.com. Other Apple apps ship with macOS.
+    static let removableApplePrefixes = [
+        "com.apple.dt.",            // Xcode, Instruments, FileMerge
+        "com.apple.iWork.",         // Pages, Numbers, Keynote
+        "com.apple.FinalCut", "com.apple.Motion", "com.apple.Compressor", "com.apple.logic", "com.apple.MainStage",
+        "com.apple.garageband", "com.apple.iMovie", "com.apple.Playgrounds",
+        "com.apple.IconComposer", "com.apple.SFSymbols", "com.apple.TestFlight", "com.apple.TransporterApp",
+    ]
+
+    /// Apple's built-in apps, anything in /System, and Cleana itself are never offered for removal.
     static func isProtected(bundleID: String, url: URL) -> Bool {
-        bundleID.hasPrefix("com.apple.")
-            || bundleID == Bundle.main.bundleIdentifier
-            || url.path(percentEncoded: false).hasPrefix("/System/")
+        if url.path(percentEncoded: false).hasPrefix("/System/") || bundleID == Bundle.main.bundleIdentifier { return true }
+        guard bundleID.hasPrefix("com.apple.") else { return false }
+        return !removableApplePrefixes.contains { bundleID.hasPrefix($0) }
     }
 }
