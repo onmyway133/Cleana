@@ -27,7 +27,7 @@ nonisolated struct Scanner: Sendable {
             let urls = paths.flatMap(expand).filter(exists)
             items = await measure(urls)
         case let .projectArtifacts(rules):
-            let urls = await projects.value.artifacts(for: rules)
+            let urls = await Self.withoutRealWork(projects.value.artifacts(for: rules))
             let home = home
             items = await measure(urls, detail: { $0.deletingLastPathComponent().path(percentEncoded: false).abbreviatingHome(home) })
         case .xcodeDerivedData:
@@ -83,6 +83,38 @@ nonisolated struct Scanner: Sendable {
         FileManager.default.fileExists(atPath: url.path(percentEncoded: false))
     }
 
+    // MARK: - Real work
+
+    /// Drops project folders that hold real work, a few git checks at a time.
+    static func withoutRealWork(_ urls: [URL]) async -> [URL] {
+        await withTaskGroup(of: (URL, Bool).self) { group in
+            var pending = urls[...]
+            var kept: [URL] = []
+            for _ in 0..<8 {
+                guard let url = pending.popFirst() else { break }
+                group.addTask { (url, await holdsRealWork(url)) }
+            }
+            for await (url, holdsWork) in group {
+                if !holdsWork { kept.append(url) }
+                if let next = pending.popFirst() { group.addTask { (next, await holdsRealWork(next)) } }
+            }
+            // Keep the walk's order so results stay stable between scans.
+            let keep = Set(kept)
+            return urls.filter(keep.contains)
+        }
+    }
+
+    /// A folder with its own `.git`, or with files git tracks, like a committed `vendor` or `build`.
+    /// When git can't answer (not a repo, no developer tools, too slow), it counts as build output.
+    static func holdsRealWork(_ url: URL) async -> Bool {
+        if FileManager.default.fileExists(atPath: url.appending(path: ".git").path(percentEncoded: false)) { return true }
+        let project = url.deletingLastPathComponent().path(percentEncoded: false)
+        guard let output = try? await Shell.run(
+            "/usr/bin/xcrun", ["git", "-C", project, "ls-files", "--", url.lastPathComponent], timeout: .seconds(10)
+        ) else { return false }
+        return !output.isEmpty
+    }
+
     // MARK: - Derived Data
 
     /// Derived Data in the default location plus wherever Xcode's settings put it now,
@@ -97,7 +129,7 @@ nonisolated struct Scanner: Sendable {
             urls += children(of: folder)
         case .relative:
             if let rule = location.projectRule {
-                urls += await projects.value.artifacts(for: [rule])
+                urls += await Self.withoutRealWork(projects.value.artifacts(for: [rule]))
             }
         }
         var seen = Set<String>()

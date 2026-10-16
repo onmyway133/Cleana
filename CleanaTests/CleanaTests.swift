@@ -614,3 +614,29 @@ struct InUseTests {
         #expect(running.processNames.count > 10)
     }
 }
+
+struct RealWorkTests {
+    let fm = FileManager.default
+
+    @Test func keepsFoldersGitTracksOrThatHaveTheirOwnRepo() async throws {
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        func make(_ path: String) throws { try fm.createDirectory(at: root.appending(path: path), withIntermediateDirectories: true) }
+        func write(_ path: String, _ text: String = "x") throws { try text.write(to: root.appending(path: path), atomically: true, encoding: .utf8) }
+        func git(_ args: String...) async throws { _ = try await Shell.run("/usr/bin/xcrun", ["git", "-C", root.appending(path: "app").path(percentEncoded: false)] + args) }
+
+        try make("app/build")
+        try make("app/node_modules/dep")
+        try make("app/vendor/.git")            // its own checkout
+        try write("app/build/committed.txt")
+        try write("app/node_modules/dep/index.js")
+        try write("app/.gitignore", "node_modules\n")
+        try await git("init", "-q")
+        try await git("add", "build", ".gitignore")
+        try make("loose/node_modules")     // not a git repo at all
+
+        let urls = ["app/build", "app/node_modules", "app/vendor", "loose/node_modules"].map { root.appending(path: $0) }
+        let kept = await Scanner.withoutRealWork(urls).map { "\($0.deletingLastPathComponent().lastPathComponent)/\($0.lastPathComponent)" }
+        #expect(kept == ["app/node_modules", "loose/node_modules"])
+    }
+}
