@@ -4,9 +4,10 @@ nonisolated extension Catalog {
     static let tools: [CleanTarget] = [
         CleanTarget(
             id: "tools.homebrew", category: .homebrew,
-            title: "Homebrew Downloads", subtitle: "Bottles and source archives already installed",
+            title: "Homebrew Downloads", subtitle: "Bottles and casks already installed",
             symbol: .mugFill,
-            source: .contents(["Library/Caches/Homebrew"])
+            // Not api or bootsnap: Homebrew is slow to rebuild those on its next run.
+            source: .paths(["Library/Caches/Homebrew/downloads", "Library/Caches/Homebrew/Cask"])
         ),
         CleanTarget(
             id: "tools.jetbrains", category: .editors,

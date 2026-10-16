@@ -21,7 +21,7 @@ nonisolated extension Catalog {
                 ProjectRule(
                     markers: ["pyproject.toml", "requirements.txt", "setup.py", "Pipfile", "*.py"],
                     folders: [".venv", "venv", "env"],
-                    requiredInside: "pyvenv.cfg"
+                    requiredInside: ["pyvenv.cfg"]
                 ),
             ]),
             preselect: .none

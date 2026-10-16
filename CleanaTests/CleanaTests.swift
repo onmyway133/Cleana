@@ -116,6 +116,29 @@ struct ProjectIndexTests {
         #expect(projects(cargo) == ["rust"])
         #expect(projects(dotnet) == ["dotnet"])
     }
+
+    @Test func dotnetBinNeedsBuildOutputInside() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        func make(_ path: String) throws { try fm.createDirectory(at: root.appending(path: path), withIntermediateDirectories: true) }
+        func touch(_ path: String) { fm.createFile(atPath: root.appending(path: path).path(percentEncoded: false), contents: Data()) }
+
+        try make("Built/bin/Debug/net9.0")
+        try make("Built/obj/Debug")
+        touch("Built/Built.csproj")
+        try make("Tools/bin")
+        touch("Tools/bin/deploy.sh")       // checked-in scripts, not build output
+        touch("Tools/Tools.fsproj")
+
+        let rules = Catalog.targets.first { $0.id == "lang.dotnet" }.map { target -> [ProjectRule] in
+            if case let .projectArtifacts(rules) = target.source { return rules }
+            return []
+        } ?? []
+        let index = await ProjectIndex.build(roots: [root], rules: rules)
+        let found = Set(index.artifacts(for: rules).map { "\($0.deletingLastPathComponent().lastPathComponent)/\($0.lastPathComponent)" })
+        #expect(found == ["Built/bin", "Built/obj"])
+    }
 }
 
 struct XcodeDerivedDataTests {

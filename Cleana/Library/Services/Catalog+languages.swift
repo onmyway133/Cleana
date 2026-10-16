@@ -15,7 +15,11 @@ nonisolated extension Catalog {
             id: "lang.dotnet", category: .dotnet,
             title: ".NET", subtitle: "bin and obj next to C# and F# projects",
             symbol: .curlybraces,
-            source: .projectArtifacts([ProjectRule(markers: ["*.csproj", "*.fsproj"], folders: ["bin", "obj"])]),
+            source: .projectArtifacts([
+                ProjectRule(markers: ["*.csproj", "*.fsproj"], folders: ["obj"]),
+                // Only build output: a bin folder holding Debug or Release, not one with checked-in scripts.
+                ProjectRule(markers: ["*.csproj", "*.fsproj"], folders: ["bin"], requiredInside: ["Debug", "Release"]),
+            ]),
             preselect: .staleAfter(days: 30)
         ),
         CleanTarget(

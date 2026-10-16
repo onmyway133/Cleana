@@ -157,7 +157,7 @@ nonisolated enum XcodeDerivedData {
         /// The rule that finds relative Derived Data folders. Xcode writes an `info.plist` into each one.
         var projectRule: ProjectRule? {
             guard case let .relative(folder) = self else { return nil }
-            return ProjectRule(markers: ["*.xcodeproj", "*.xcworkspace"], folders: [folder], requiredInside: "info.plist")
+            return ProjectRule(markers: ["*.xcodeproj", "*.xcworkspace"], folders: [folder], requiredInside: ["info.plist"])
         }
     }
 

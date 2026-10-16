@@ -34,9 +34,10 @@ nonisolated extension Catalog {
         ),
         CleanTarget(
             id: "jvm.ivy", category: .java,
-            title: "Ivy and sbt", subtitle: "Scala build tool downloads",
+            title: "Ivy and sbt", subtitle: "Scala build tool downloads, slow to fetch again",
             symbol: .cubeFill,
-            source: .paths([".ivy2/cache", ".sbt/boot"])
+            source: .paths([".ivy2/cache", ".sbt/boot"]),
+            preselect: .none
         ),
         CleanTarget(
             id: "jvm.maven", category: .java,
