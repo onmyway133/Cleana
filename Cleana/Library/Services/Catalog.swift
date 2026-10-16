@@ -35,6 +35,7 @@ nonisolated enum Catalog {
                 "Library/Developer/Xcode/watchOS DeviceSupport",
                 "Library/Developer/Xcode/tvOS DeviceSupport",
                 "Library/Developer/Xcode/visionOS DeviceSupport",
+                "Library/Developer/Xcode/xrOS DeviceSupport",
                 "Library/Developer/Xcode/macOS DeviceSupport",
             ]),
             preselect: .allButNewest
@@ -53,6 +54,12 @@ nonisolated enum Catalog {
             preselect: .staleAfter(days: 90)
         ),
         CleanTarget(
+            id: "xcode.testDevices", category: .xcode,
+            title: "Test Simulator Clones", subtitle: "Copies Xcode made for parallel testing",
+            symbol: .iphoneGen3,
+            source: .contents(["Library/Developer/XCTestDevices"])
+        ),
+        CleanTarget(
             id: "xcode.simulatorCaches", category: .xcode,
             title: "Simulator Caches", subtitle: "Caches rebuilt when a simulator boots",
             symbol: .cpuFill,
@@ -69,6 +76,14 @@ nonisolated enum Catalog {
             title: "Xcode Caches", subtitle: "Caches and documentation for older Xcode versions",
             symbol: .clockArrowTriangleheadCounterclockwiseRotate90,
             source: .paths(["Library/Caches/com.apple.dt.Xcode", "Library/Caches/com.apple.dt.xcodebuild", "Library/Developer/Xcode/DocumentationCache"])
+        ),
+        CleanTarget(
+            id: "xcode.products", category: .xcode,
+            title: "Organizer Downloads", subtitle: "Crash, metric and app icon data the Organizer fetches again, review first",
+            symbol: .chartBarFill,
+            source: .contents(["Library/Developer/Xcode/Products"]),
+            // Also holds UserData Xcode keeps per crash, so nothing is selected for you.
+            preselect: .none
         ),
         CleanTarget(
             id: "xcode.archives", category: .xcode,
@@ -118,9 +133,22 @@ nonisolated enum Catalog {
         ),
         CleanTarget(
             id: "js.npm", category: .javascript,
-            title: "npm Cache", subtitle: "Downloaded packages, fetched again when needed",
+            title: "npm Cache", subtitle: "Downloaded packages, npx installs and logs",
             symbol: .archiveboxFill,
-            source: .paths([".npm/_cacache"])
+            source: .paths([".npm/_cacache", ".npm/_npx", ".npm/_logs"])
+        ),
+        CleanTarget(
+            id: "js.pnpm", category: .javascript,
+            title: "pnpm Cache", subtitle: "Package metadata, fetched again when needed",
+            symbol: .cubeTransparentFill,
+            source: .paths(["Library/Caches/pnpm"])
+        ),
+        CleanTarget(
+            id: "js.pnpmStore", category: .javascript,
+            title: "pnpm Store", subtitle: "Store versions from older pnpm releases, keeps the newest",
+            symbol: .shippingboxFill,
+            source: .contents(["Library/pnpm/store"]),
+            preselect: .allButNewest
         ),
         CleanTarget(
             id: "js.yarnBun", category: .javascript,

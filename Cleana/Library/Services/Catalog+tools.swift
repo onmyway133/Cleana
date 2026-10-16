@@ -19,7 +19,7 @@ nonisolated extension Catalog {
             id: "tools.testBrowsers", category: .testBrowsers,
             title: "Test Browsers", subtitle: "Playwright, Cypress and Puppeteer browsers unused for 60 days",
             symbol: .safariFill,
-            source: .contents(["Library/Caches/ms-playwright", "Library/Caches/Cypress", ".cache/puppeteer"]),
+            source: .contents(["Library/Caches/ms-playwright", "Library/Caches/ms-playwright-go", "Library/Caches/Cypress", ".cache/puppeteer"]),
             preselect: .staleAfter(days: 60)
         ),
         CleanTarget(
@@ -30,9 +30,12 @@ nonisolated extension Catalog {
         ),
         CleanTarget(
             id: "tools.caches", category: .javascript,
-            title: "Tool Caches", subtitle: "Prisma engines, pre-commit hooks, TypeScript and lint caches",
+            title: "Tool Caches", subtitle: "Prisma engines, pre-commit hooks, Deno, TypeScript and lint caches",
             symbol: .wrenchAndScrewdriverFill,
-            source: .paths([".cache/prisma", ".cache/pre-commit", ".cache/typescript", ".cache/eslint", ".cache/prettier"])
+            source: .paths([
+                ".cache/prisma", ".cache/pre-commit", ".cache/typescript", ".cache/eslint", ".cache/prettier",
+                "Library/Caches/typescript", "Library/Caches/deno",
+            ])
         ),
         CleanTarget(
             id: "tools.nodeVersions", category: .javascript,
@@ -40,6 +43,12 @@ nonisolated extension Catalog {
             symbol: .shippingboxFill,
             source: .contents([".volta/tools/image/node", ".nvm/versions/node"]),
             preselect: .none
+        ),
+        CleanTarget(
+            id: "tools.dockerBuildx", category: .buildTools,
+            title: "Docker Build Cache", subtitle: "Local buildx cache exports, rebuilt on next build",
+            symbol: .squareStack3dUpFill,
+            source: .paths([".docker/buildx/cache"])
         ),
         CleanTarget(
             id: "tools.bazel", category: .buildTools,
