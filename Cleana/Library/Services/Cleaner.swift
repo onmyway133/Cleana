@@ -76,19 +76,52 @@ nonisolated enum Safety {
         ".claude/commands",
         ".claude/agents",
         ".claude/plugins",
+        "Library/Application Support",
+        "Library/Containers",
+        "Library/Group Containers",
+        "Library/Preferences",
         "Documents",
         "Desktop",
         "Downloads",
+        "Pictures",
+        "Movies",
+        "Music",
     ]
 
-    /// Allowed only strictly inside the home folder, not a protected path, and not a symlink escape.
+    /// Personal data Cleana never reaches into, at any depth.
+    static let protectedPrefixes: [String] = [
+        "Library/Keychains",
+        "Library/Mail",
+        "Library/Messages",
+        "Library/Calendars",
+        "Library/Accounts",
+        "Library/Application Support/AddressBook",
+        "Library/Mobile Documents",
+        "Library/CloudStorage",
+        "Library/Autosave Information",
+    ]
+
+    /// Allowed only strictly inside the home folder and not a protected path,
+    /// both as written and after resolving symlinks in its parent folders.
+    /// The item itself may be a symlink: removing it removes only the link.
     static func isRemovable(_ url: URL, home: URL) -> Bool {
+        isAllowed(url, home: home) && isAllowed(resolvingParent(url), home: home.resolvingSymlinksInPath())
+    }
+
+    /// The same URL with symlinks resolved in every folder above it, so a linked parent can't lead outside home.
+    static func resolvingParent(_ url: URL) -> URL {
+        let url = url.standardizedFileURL
+        return url.deletingLastPathComponent().resolvingSymlinksInPath().appending(path: url.lastPathComponent)
+    }
+
+    private static func isAllowed(_ url: URL, home: URL) -> Bool {
         let homePath = home.standardizedFileURL.path(percentEncoded: false).trimmingSuffix("/")
         let path = url.standardizedFileURL.path(percentEncoded: false).trimmingSuffix("/")
         guard path.hasPrefix(homePath + "/") else { return false }
         let relative = String(path.dropFirst(homePath.count + 1))
         guard !relative.isEmpty, !relative.split(separator: "/").contains("..") else { return false }
         if relative.hasPrefix(".claude/projects/"), relative.split(separator: "/").contains("memory") { return false }
+        if protectedPrefixes.contains(where: { relative == $0 || relative.hasPrefix($0 + "/") }) { return false }
         return !protectedPaths.contains(relative)
     }
 }

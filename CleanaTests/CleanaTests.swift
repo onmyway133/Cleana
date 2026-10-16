@@ -19,6 +19,35 @@ struct SafetyTests {
         #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/.claude/projects/-Users-dev-app/memory"), home: home))
         #expect(Safety.isRemovable(URL(filePath: "/Users/dev/.claude/projects/-Users-dev-app/abc.jsonl"), home: home))
     }
+
+    @Test func rejectsPersonalDataAtAnyDepth() {
+        #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/Library/Keychains"), home: home))
+        #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/Library/Mail/V10/x"), home: home))
+        #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/Library/Mobile Documents/com~apple~CloudDocs/x"), home: home))
+        #expect(!Safety.isRemovable(URL(filePath: "/Users/dev/Library/Application Support"), home: home))
+        #expect(Safety.isRemovable(URL(filePath: "/Users/dev/Library/Application Support/Code/CachedData"), home: home))
+        #expect(Safety.isRemovable(URL(filePath: "/Users/dev/Library/MailDownloads"), home: home))
+    }
+
+    @Test func rejectsPathsThroughASymlinkedParent() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        let home = root.appending(path: "home")
+        let outside = root.appending(path: "outside/dir")
+        try fm.createDirectory(at: home.appending(path: "Library/Caches/real"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: outside, withIntermediateDirectories: true)
+        fm.createFile(atPath: outside.appending(path: "file").path(percentEncoded: false), contents: Data())
+        try fm.createSymbolicLink(at: home.appending(path: "cache"), withDestinationURL: outside)
+        try fm.createSymbolicLink(at: home.appending(path: "lib"), withDestinationURL: home.appending(path: "Library"))
+
+        #expect(!Safety.isRemovable(home.appending(path: "cache/file"), home: home))
+        #expect(Safety.isRemovable(home.appending(path: "cache"), home: home))
+        #expect(Safety.isRemovable(home.appending(path: "Library/Caches/real"), home: home))
+        // A link inside home that resolves to a protected folder is refused too.
+        #expect(!Safety.isRemovable(home.appending(path: "lib/Caches"), home: home))
+        #expect(Safety.isRemovable(home.appending(path: "lib/Caches/real"), home: home))
+    }
 }
 
 struct PreselectTests {
@@ -229,6 +258,7 @@ struct UninstallTests {
         #expect(!UninstallSafety.isRemovable(URL(filePath: "/Users/dev/Documents/com.foo"), app: app, allowedFolders: [caches]))
         #expect(!UninstallSafety.isRemovable(caches.appending(path: "com.foo/inner"), app: app, allowedFolders: [caches]))
     }
+
 
     @Test func shortReasonPerItem() {
         let container = URL(filePath: "/Users/dev/Library/Containers/uk.foo/", directoryHint: .isDirectory)
