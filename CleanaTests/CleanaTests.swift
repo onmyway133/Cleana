@@ -564,3 +564,53 @@ struct RemovalCheckTests {
         await #expect(throws: Shell.Failure.self) { _ = try await Shell.run("/usr/bin/false", []) }
     }
 }
+
+struct InUseTests {
+    let home = URL(filePath: "/Users/dev")
+    let now = Date(timeIntervalSince1970: 1_000_000)
+    let idle = RunningApps(bundleIDs: [], processNames: [])
+
+    func item(_ path: String) -> ScanItem {
+        ScanItem(url: home.appending(path: path), size: 1, lastModified: nil)
+    }
+
+    func target(_ id: String) throws -> CleanTarget {
+        try #require(Catalog.targets.first { $0.id == id })
+    }
+
+    @Test func xcodeBlocksDerivedDataByAppOrBuildTool() throws {
+        let derived = try target("xcode.derivedData")
+        let build = item("Library/Developer/Xcode/DerivedData/App-abc")
+        #expect(derived.inUseReason(for: build, running: idle, home: home, now: now) == nil)
+        let xcode = RunningApps(bundleIDs: ["com.apple.dt.Xcode"], processNames: [])
+        #expect(derived.inUseReason(for: build, running: xcode, home: home, now: now) == "Skipped while Xcode is open")
+        let cli = RunningApps(bundleIDs: [], processNames: ["xcodebuild"])
+        #expect(derived.inUseReason(for: build, running: cli, home: home, now: now) != nil)
+    }
+
+    @Test func editorOnlyBlocksItsOwnFolder() throws {
+        let editors = try target("ai.editorCaches")
+        let vscode = RunningApps(bundleIDs: ["com.microsoft.VSCode"], processNames: [])
+        #expect(editors.inUseReason(for: item("Library/Application Support/Code/CachedData"), running: vscode, home: home, now: now) == "Skipped while VS Code is open")
+        #expect(editors.inUseReason(for: item("Library/Application Support/Cursor/CachedData"), running: vscode, home: home, now: now) == nil)
+    }
+
+    @Test func recentlyWrittenSessionsAreKept() throws {
+        let sessions = try target("ai.claudeSessions")
+        let session = item(".claude/projects/-Users-dev-app/abc.jsonl")
+        #expect(sessions.inUseReason(for: session, running: idle, home: home, now: now, modified: { _ in now.addingTimeInterval(-600) }) != nil)
+        #expect(sessions.inUseReason(for: session, running: idle, home: home, now: now, modified: { _ in now.addingTimeInterval(-7200) }) == nil)
+    }
+
+    @Test func targetsWithoutRulesAreNeverInUse() throws {
+        let npm = try target("js.npm")
+        let busy = RunningApps(bundleIDs: ["com.apple.dt.Xcode", "com.microsoft.VSCode"], processNames: ["launchd_sim", "codex"])
+        #expect(npm.inUseReason(for: item(".npm/_npx"), running: busy, home: home, now: now) == nil)
+    }
+
+    @Test func readsRunningProcessesOnThisMac() {
+        let running = RunningApps.current()
+        #expect(!running.bundleIDs.isEmpty)
+        #expect(running.processNames.count > 10)
+    }
+}

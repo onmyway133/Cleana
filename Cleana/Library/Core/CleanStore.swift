@@ -161,13 +161,33 @@ final class CleanStore {
         progress = 0
         cleaning = CleanProgress(total: items.count, totalSize: items.reduce(0) { $0 + $1.size })
         let cleaner = Cleaner(deletesPermanently: Settings.shared.deletesPermanently)
+        let targets = Dictionary(results.values.flatMap { result in result.items.map { ($0.url, result.target) } }, uniquingKeysWith: { first, _ in first })
+        let home = FileManager.default.homeDirectoryForCurrentUser
 
         work = Task {
             var failures: [String] = []
+            var running: (apps: RunningApps, taken: ContinuousClock.Instant)?
             for item in items {
                 if Task.isCancelled { break }
                 statusText = item.name
                 cleaning?.current = item
+                // Checked right before each item, since an app can open while the clean runs.
+                // A snapshot takes about 10 ms, so one is reused for a second.
+                if let target = targets[item.url], !target.inUse.isEmpty {
+                    let snapshot: RunningApps
+                    if let running, running.taken.duration(to: .now) < .seconds(1) {
+                        snapshot = running.apps
+                    } else {
+                        snapshot = .current()
+                        running = (snapshot, .now)
+                    }
+                    if let reason = target.inUseReason(for: item, running: snapshot, home: home, now: .now) {
+                        failures.append("\(item.name): \(reason)")
+                        cleaning?.done += 1
+                        progress = cleaning?.fraction ?? 1
+                        continue
+                    }
+                }
                 do {
                     try await cleaner.remove(item)
                     cleaning?.freed += item.size

@@ -24,7 +24,8 @@ nonisolated enum Catalog {
             id: "xcode.derivedData", category: .xcode,
             title: "Derived Data", subtitle: "Build products and indexes, rebuilt on next build",
             symbol: .hammerFill,
-            source: .xcodeDerivedData
+            source: .xcodeDerivedData,
+            inUse: [.xcode]
         ),
         CleanTarget(
             id: "xcode.deviceSupport", category: .xcode,
@@ -57,25 +58,30 @@ nonisolated enum Catalog {
             id: "xcode.testDevices", category: .xcode,
             title: "Test Simulator Clones", subtitle: "Copies Xcode made for parallel testing",
             symbol: .iphoneGen3,
-            source: .contents(["Library/Developer/XCTestDevices"])
+            source: .contents(["Library/Developer/XCTestDevices"]),
+            inUse: [.xcode]
         ),
         CleanTarget(
             id: "xcode.simulatorCaches", category: .xcode,
             title: "Simulator Caches", subtitle: "Caches rebuilt when a simulator boots",
             symbol: .cpuFill,
-            source: .contents(["Library/Developer/CoreSimulator/Caches"])
+            source: .contents(["Library/Developer/CoreSimulator/Caches"]),
+            // Each booted simulator runs its own launchd_sim.
+            inUse: [.app(name: "a simulator", processes: ["launchd_sim"])]
         ),
         CleanTarget(
             id: "xcode.previews", category: .xcode,
             title: "SwiftUI Previews", subtitle: "Preview simulators, recreated on demand",
             symbol: .eyeFill,
-            source: .paths(["Library/Developer/Xcode/UserData/Previews"])
+            source: .paths(["Library/Developer/Xcode/UserData/Previews"]),
+            inUse: [.xcode]
         ),
         CleanTarget(
             id: "xcode.caches", category: .xcode,
             title: "Xcode Caches", subtitle: "Caches and documentation for older Xcode versions",
             symbol: .clockArrowTriangleheadCounterclockwiseRotate90,
-            source: .paths(["Library/Caches/com.apple.dt.Xcode", "Library/Caches/com.apple.dt.xcodebuild", "Library/Developer/Xcode/DocumentationCache"])
+            source: .paths(["Library/Caches/com.apple.dt.Xcode", "Library/Caches/com.apple.dt.xcodebuild", "Library/Developer/Xcode/DocumentationCache"]),
+            inUse: [.xcode]
         ),
         CleanTarget(
             id: "xcode.products", category: .xcode,

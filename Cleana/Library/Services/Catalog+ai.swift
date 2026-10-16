@@ -7,7 +7,8 @@ nonisolated extension Catalog {
             title: "Claude Code Sessions", subtitle: "Transcripts older than 30 days, memory is kept",
             symbol: .textBubbleFill,
             source: .grandchildren([".claude/projects"], excluding: ["memory"]),
-            preselect: .staleAfter(days: 30)
+            preselect: .staleAfter(days: 30),
+            inUse: [.recentlyWritten(minutes: 60)]
         ),
         CleanTarget(
             id: "ai.claudeScratch", category: .claude,
@@ -18,13 +19,15 @@ nonisolated extension Catalog {
                 ".claude/session-env", ".claude/todos", ".claude/statsig", ".claude/logs", ".claude/cache",
                 ".claude/image-cache",
             ]),
-            preselect: .staleAfter(days: 7)
+            preselect: .staleAfter(days: 7),
+            inUse: [.recentlyWritten(minutes: 60)]
         ),
         CleanTarget(
             id: "ai.codexLogs", category: .codex,
             title: "Codex Logs and Caches", subtitle: "Config, history and memories are kept",
             symbol: .textDocumentFill,
-            source: .paths([".codex/log", ".codex/cache"])
+            source: .paths([".codex/log", ".codex/cache"]),
+            inUse: [.app(name: "Codex", processes: ["codex"])]
         ),
         CleanTarget(
             id: "ai.agentLogs", category: .aiModels,
@@ -37,7 +40,8 @@ nonisolated extension Catalog {
             title: "Codex Sessions", subtitle: "Transcripts by month, review before removing",
             symbol: .bubbleLeftAndBubbleRightFill,
             source: .grandchildren([".codex/sessions"]),
-            preselect: .none
+            preselect: .none,
+            inUse: [.recentlyWritten(minutes: 60)]
         ),
         CleanTarget(
             id: "ai.editorCaches", category: .editors,
@@ -46,7 +50,11 @@ nonisolated extension Catalog {
             source: .paths(["Code", "Cursor"].flatMap { app in
                 ["Cache", "CachedData", "CachedExtensionVSIXs", "Code Cache", "GPUCache", "logs"]
                     .map { "Library/Application Support/\(app)/\($0)" }
-            })
+            }),
+            inUse: [
+                .app(name: "VS Code", bundleIDs: ["com.microsoft.VSCode"], folder: "Library/Application Support/Code"),
+                .app(name: "Cursor", bundleIDs: ["com.todesktop.230313mzl4w4u92"], folder: "Library/Application Support/Cursor"),
+            ]
         ),
         CleanTarget(
             id: "ai.huggingFace", category: .aiModels,

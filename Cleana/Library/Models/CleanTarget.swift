@@ -13,6 +13,8 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
     let preselect: Preselect
     /// How found items are removed.
     let removal: ScanItem.Removal
+    /// What uses these items, so cleaning skips them while it's running.
+    let inUse: [InUse]
 
     init(
         id: String,
@@ -22,7 +24,8 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         symbol: SFSymbol,
         source: Source,
         preselect: Preselect = .all,
-        removal: ScanItem.Removal = .file
+        removal: ScanItem.Removal = .file,
+        inUse: [InUse] = []
     ) {
         self.id = id
         self.category = category
@@ -32,6 +35,7 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         self.source = source
         self.preselect = preselect
         self.removal = removal
+        self.inUse = inUse
     }
 
     enum Source: Hashable, Sendable {
@@ -47,6 +51,41 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         case xcodeDerivedData
         /// Simulators from `simctl`, either the ones the installed Xcode no longer supports or the usable ones.
         case simulators(available: Bool)
+    }
+
+    enum InUse: Hashable, Sendable {
+        /// The app called `name` uses the items, or only those inside `folder` (relative to home) when set.
+        case app(name: String, bundleIDs: [String] = [], processes: [String] = [], folder: String? = nil)
+        /// Items written to within this many minutes are still being used, like an open session transcript.
+        case recentlyWritten(minutes: Int)
+
+        static let xcode = InUse.app(name: "Xcode", bundleIDs: ["com.apple.dt.Xcode"], processes: ["xcodebuild", "XCBBuildService"])
+    }
+
+    /// Why `item` shouldn't be removed right now, or nil when nothing is using it.
+    /// `modified` reads the item's latest change at clean time, since the scan may be old.
+    func inUseReason(
+        for item: ScanItem, running: RunningApps, home: URL, now: Date,
+        modified: (URL) -> Date? = { DiskUsage.measure($0).lastModified }
+    ) -> String? {
+        for rule in inUse {
+            switch rule {
+            case let .app(name, bundleIDs, processes, folder):
+                if let folder {
+                    let base = home.appending(path: folder).standardizedFileURL.path(percentEncoded: false).trimmingSuffix("/")
+                    let path = item.url.standardizedFileURL.path(percentEncoded: false)
+                    guard path == base || path.hasPrefix(base + "/") else { continue }
+                }
+                if bundleIDs.contains(where: running.bundleIDs.contains) || processes.contains(where: running.processNames.contains) {
+                    return "Skipped while \(name) is open"
+                }
+            case let .recentlyWritten(minutes):
+                if let date = modified(item.url), now.timeIntervalSince(date) < TimeInterval(minutes) * 60 {
+                    return "Skipped, changed in the last \(minutes) minutes"
+                }
+            }
+        }
+        return nil
     }
 
     enum Preselect: Hashable, Sendable {
