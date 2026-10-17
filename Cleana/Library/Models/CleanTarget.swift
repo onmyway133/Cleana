@@ -74,6 +74,8 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
 
         static let xcode = InUse.app(name: "Xcode", bundleIDs: ["com.apple.dt.Xcode"], processes: ["xcodebuild", "XCBBuildService"])
         static let claudeApp = InUse.app(name: "Claude", bundleIDs: ["com.anthropic.claudefordesktop"])
+        static let codexApp = InUse.app(name: "Codex", bundleIDs: ["com.openai.codex"])
+        static let zed = InUse.app(name: "Zed", bundleIDs: ["dev.zed.Zed"], processes: ["zed"])
     }
 
     /// Why `item` shouldn't be removed right now, or nil when nothing is using it.

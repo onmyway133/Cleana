@@ -90,6 +90,57 @@ nonisolated extension Catalog {
             ]
         ),
         CleanTarget(
+            id: "ai.claudeAppCaches", category: .claude,
+            title: "Claude App Caches", subtitle: "Web caches the Claude app rebuilds, chats and sessions are kept",
+            symbol: .archiveboxFill,
+            source: .paths(
+                ["Cache", "Code Cache", "GPUCache", "DawnGraphiteCache", "DawnWebGPUCache", "GraphiteDawnCache"]
+                    .map { "Library/Application Support/Claude/\($0)" }
+                    + ["Library/Caches/com.anthropic.claudefordesktop"]
+            ),
+            inUse: [.claudeApp]
+        ),
+        CleanTarget(
+            id: "ai.codexAppCaches", category: .codex,
+            title: "Codex App Caches", subtitle: "Web caches the Codex app rebuilds, sign-in and settings are kept",
+            symbol: .archiveboxFill,
+            source: .paths(["Library/Caches/Codex/Default/Cache", "Library/Caches/Codex/Default/Code Cache"]),
+            inUse: [.codexApp]
+        ),
+        CleanTarget(
+            id: "ai.codexCrashReports", category: .codex,
+            title: "Codex App Crash Reports", subtitle: "Unsent crash reports older than 30 days",
+            symbol: .exclamationmarkTriangleFill,
+            source: .contents(["Library/Application Support/Codex/Crashpad/pending"]),
+            preselect: .staleAfter(days: 30),
+            inUse: [.codexApp]
+        ),
+        CleanTarget(
+            id: "ai.zedCaches", category: .editors,
+            title: "Zed Caches", subtitle: "Caches Zed rebuilds, workspaces and agent threads are kept",
+            symbol: .archiveboxFill,
+            source: .paths(["Library/Caches/Zed"]),
+            inUse: [.zed]
+        ),
+        CleanTarget(
+            id: "ai.zedDownloads", category: .editors,
+            title: "Zed Language Servers", subtitle: "Language servers and Node that Zed downloads again when needed",
+            symbol: .arrowDownCircleFill,
+            source: .paths(["Library/Application Support/Zed/languages", "Library/Application Support/Zed/node"]),
+            preselect: .none,
+            inUse: [.zed]
+        ),
+        CleanTarget(
+            id: "ai.agentCaches", category: .aiAgents,
+            title: "opencode and ChatGPT Caches", subtitle: "Caches rebuilt on next launch, sessions are kept",
+            symbol: .archiveboxFill,
+            source: .paths([".cache/opencode", "Library/Caches/com.openai.chat"]),
+            inUse: [
+                .app(name: "opencode", processes: ["opencode"], folder: ".cache/opencode"),
+                .app(name: "ChatGPT", bundleIDs: ["com.openai.chat"], folder: "Library/Caches/com.openai.chat"),
+            ]
+        ),
+        CleanTarget(
             id: "ai.huggingFace", category: .aiModels,
             title: "Hugging Face Models", subtitle: "Downloaded models, large to fetch again",
             symbol: .brain,

@@ -29,6 +29,18 @@ struct SafetyTests {
         #expect(Safety.isRemovable(URL(filePath: "/Users/dev/Library/MailDownloads"), home: home))
     }
 
+    @Test func rejectsAIAgentData() {
+        for path in [
+            ".claude.json", ".codex/auth.json", ".codex/worktrees/app", ".gemini/tmp/abc/chats", ".copilot/session-state/1",
+            ".cursor/projects/app/agent-transcripts", "Library/Application Support/Claude/vm_bundles/claudevm.bundle",
+            "Library/Application Support/Claude/local-agent-mode-sessions/x", "Library/Application Support/Zed/threads",
+        ] {
+            #expect(!Safety.isRemovable(home.appending(path: path), home: home), "\(path)")
+        }
+        #expect(Safety.isRemovable(home.appending(path: "Library/Application Support/Claude/Cache"), home: home))
+        #expect(Safety.isRemovable(home.appending(path: ".claude/debug/x"), home: home))
+    }
+
     @Test func rejectsPathsThroughASymlinkedParent() throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
