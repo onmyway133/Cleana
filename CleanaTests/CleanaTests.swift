@@ -464,7 +464,7 @@ struct CatalogRuleTests {
             switch target.source {
             case let .contents(paths, excluding), let .grandchildren(paths, excluding):
                 paths.map { Entry(target: target.id, path: $0, excluding: excluding) }
-            case let .paths(paths):
+            case let .paths(paths), let .versions(paths, _):
                 paths.map { Entry(target: target.id, path: $0) }
             case .xcodeDerivedData:
                 [Entry(target: target.id, path: XcodeDerivedData.defaultPath)]
@@ -638,5 +638,76 @@ struct RealWorkTests {
         let urls = ["app/build", "app/node_modules", "app/vendor", "loose/node_modules"].map { root.appending(path: $0) }
         let kept = await Scanner.withoutRealWork(urls).map { "\($0.deletingLastPathComponent().lastPathComponent)/\($0.lastPathComponent)" }
         #expect(kept == ["app/node_modules", "loose/node_modules"])
+    }
+}
+
+struct VersionTests {
+    let fm = FileManager.default
+
+    /// A temp home with a `versions` folder holding these versions.
+    func makeHome(_ versions: [String]) throws -> URL {
+        let home = fm.temporaryDirectory.appending(path: "cleana-\(UUID().uuidString)")
+        for version in versions {
+            try fm.createDirectory(at: home.appending(path: "versions/\(version)"), withIntermediateDirectories: true)
+        }
+        try fm.createDirectory(at: home.appending(path: "bin"), withIntermediateDirectories: true)
+        return home
+    }
+
+    func names(_ urls: [URL]) -> Set<String> {
+        Set(urls.map(\.lastPathComponent))
+    }
+
+    func scanner(_ home: URL) -> Cleana.Scanner {
+        Scanner(home: home, projects: Task { ProjectIndex() })
+    }
+
+    @Test func keepsLinkTargetAndNewest() throws {
+        let home = try makeHome(["2.1.9", "2.1.10", "2.1.100", ".tmp"])
+        defer { try? fm.removeItem(at: home) }
+        // Like cursor-agent, the link points at a file inside the version folder.
+        fm.createFile(atPath: home.appending(path: "versions/2.1.10/tool").path(percentEncoded: false), contents: Data())
+        try fm.createSymbolicLink(at: home.appending(path: "bin/tool"), withDestinationURL: home.appending(path: "versions/2.1.10/tool"))
+
+        let old = scanner(home).oldVersions(in: home.appending(path: "versions"), current: .link("bin/tool"))
+        #expect(names(old) == ["2.1.9"])
+    }
+
+    @Test func offersNothingWhenTheLinkCantBeRead() throws {
+        let home = try makeHome(["1.0", "2.0", "3.0"])
+        defer { try? fm.removeItem(at: home) }
+        let scanner = scanner(home)
+        let folder = home.appending(path: "versions")
+        #expect(scanner.oldVersions(in: folder, current: .link("bin/missing")).isEmpty)
+
+        try fm.createSymbolicLink(at: home.appending(path: "bin/broken"), withDestinationURL: home.appending(path: "versions/9.0"))
+        #expect(scanner.oldVersions(in: folder, current: .link("bin/broken")).isEmpty)
+
+        // Without a launcher, only the newest is kept.
+        #expect(names(scanner.oldVersions(in: folder, current: nil)) == ["1.0", "2.0"])
+    }
+
+    @Test func readsTheVersionFromAFile() throws {
+        let home = try makeHome(["1.0", "2.0", "3.0"])
+        defer { try? fm.removeItem(at: home) }
+        let scanner = scanner(home)
+        let folder = home.appending(path: "versions")
+        try "1.0\n".write(to: home.appending(path: "versions/.sdk-version"), atomically: true, encoding: .utf8)
+        #expect(names(scanner.oldVersions(in: folder, current: .file("versions/.sdk-version"))) == ["2.0"])
+
+        try "../x".write(to: home.appending(path: "versions/.sdk-version"), atomically: true, encoding: .utf8)
+        #expect(scanner.oldVersions(in: folder, current: .file("versions/.sdk-version")).isEmpty)
+    }
+
+    @Test func runningProgramKeepsItsVersion() throws {
+        let target = try #require(Catalog.targets.first { $0.id == "ai.claudeVersions" })
+        let home = URL(filePath: "/Users/dev")
+        let item = ScanItem(url: home.appending(path: ".local/share/claude/versions/2.1.300"), size: 1, lastModified: nil)
+        let idle = RunningApps(bundleIDs: [], processNames: [])
+        #expect(target.inUseReason(for: item, running: idle, home: home, now: .now) == nil)
+        let session = RunningApps(bundleIDs: [], processNames: ["claude"], executablePaths: ["/Users/dev/.local/share/claude/versions/2.1.300"])
+        #expect(target.inUseReason(for: item, running: session, home: home, now: .now) == "Skipped while a running program uses it")
+        let other = RunningApps(bundleIDs: [], processNames: ["claude"], executablePaths: ["/Users/dev/.local/share/claude/versions/2.1.3000"])
+        #expect(target.inUseReason(for: item, running: other, home: home, now: .now) == nil)
     }
 }

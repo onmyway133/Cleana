@@ -45,6 +45,9 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         case grandchildren([String], excluding: Set<String> = [])
         /// Each of these paths (relative to home) is one item if it exists.
         case paths([String])
+        /// Version folders or files inside these folders (relative to home), except the newest and the one
+        /// `current` names. When `current` is set but can't be read, nothing is offered.
+        case versions([String], current: CurrentVersion? = nil)
         /// Build output and dependency folders inside projects under the user's project folders.
         case projectArtifacts([ProjectRule])
         /// Xcode Derived Data, wherever Xcode's Locations setting puts it.
@@ -53,13 +56,24 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
         case simulators(available: Bool)
     }
 
+    /// Where a tool records which of its versions is the active one, relative to home.
+    enum CurrentVersion: Hashable, Sendable {
+        /// A symlink like `.local/bin/claude` pointing at a version or a file inside one.
+        case link(String)
+        /// A text file holding the version name, like Claude's `.sdk-version`.
+        case file(String)
+    }
+
     enum InUse: Hashable, Sendable {
         /// The app called `name` uses the items, or only those inside `folder` (relative to home) when set.
         case app(name: String, bundleIDs: [String] = [], processes: [String] = [], folder: String? = nil)
         /// Items written to within this many minutes are still being used, like an open session transcript.
         case recentlyWritten(minutes: Int)
+        /// Items holding the program of a running process, like the Claude Code build an open session runs.
+        case runningExecutable
 
         static let xcode = InUse.app(name: "Xcode", bundleIDs: ["com.apple.dt.Xcode"], processes: ["xcodebuild", "XCBBuildService"])
+        static let claudeApp = InUse.app(name: "Claude", bundleIDs: ["com.anthropic.claudefordesktop"])
     }
 
     /// Why `item` shouldn't be removed right now, or nil when nothing is using it.
@@ -82,6 +96,11 @@ nonisolated struct CleanTarget: Identifiable, Hashable, Sendable {
             case let .recentlyWritten(minutes):
                 if let date = modified(item.url), now.timeIntervalSince(date) < TimeInterval(minutes) * 60 {
                     return "Skipped, changed in the last \(minutes) minutes"
+                }
+            case .runningExecutable:
+                let path = item.url.standardizedFileURL.path(percentEncoded: false).trimmingSuffix("/")
+                if running.executablePaths.contains(where: { $0 == path || $0.hasPrefix(path + "/") }) {
+                    return "Skipped while a running program uses it"
                 }
             }
         }

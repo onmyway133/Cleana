@@ -23,6 +23,39 @@ nonisolated extension Catalog {
             inUse: [.recentlyWritten(minutes: 60)]
         ),
         CleanTarget(
+            id: "ai.claudeVersions", category: .claude,
+            title: "Old Claude Code Versions", subtitle: "Keeps the version in use and the newest",
+            symbol: .clockArrowCirclepath,
+            source: .versions([".local/share/claude/versions"], current: .link(".local/bin/claude")),
+            // Open sessions keep running the build they started with.
+            inUse: [.runningExecutable]
+        ),
+        CleanTarget(
+            id: "ai.claudeDesktopVersions", category: .claude,
+            title: "Claude App's Old Claude Code", subtitle: "Copies bundled by the Claude app, keeps the one in use",
+            symbol: .clockArrowCirclepath,
+            source: .versions(
+                ["Library/Application Support/Claude/claude-code", "Library/Application Support/Claude/claude-code-vm"],
+                current: .file("Library/Application Support/Claude/claude-code-vm/.sdk-version")
+            ),
+            inUse: [.claudeApp, .runningExecutable]
+        ),
+        CleanTarget(
+            id: "ai.cursorAgentVersions", category: .aiAgents,
+            title: "Old Cursor Agent Versions", subtitle: "Keeps the version in use and the newest",
+            symbol: .clockArrowCirclepath,
+            source: .versions([".local/share/cursor-agent/versions"], current: .link(".local/bin/cursor-agent")),
+            inUse: [.runningExecutable]
+        ),
+        CleanTarget(
+            id: "ai.copilotVersions", category: .aiAgents,
+            title: "Old Copilot CLI Versions", subtitle: "Downloaded updates, keeps the newest",
+            symbol: .clockArrowCirclepath,
+            source: .versions(["Library/Caches/copilot/pkg/darwin-arm64", "Library/Caches/copilot/pkg/darwin-x64"]),
+            // The launcher is a plain binary, so the version in use is unknown while Copilot runs.
+            inUse: [.app(name: "Copilot", processes: ["copilot"]), .runningExecutable]
+        ),
+        CleanTarget(
             id: "ai.codexLogs", category: .codex,
             title: "Codex Logs and Caches", subtitle: "Config, history and memories are kept",
             symbol: .textDocumentFill,

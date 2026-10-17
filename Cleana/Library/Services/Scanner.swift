@@ -26,6 +26,8 @@ nonisolated struct Scanner: Sendable {
         case let .paths(paths):
             let urls = paths.flatMap(expand).filter(exists)
             items = await measure(urls)
+        case let .versions(paths, current):
+            items = await measure(paths.flatMap { oldVersions(in: home.appending(path: $0), current: current) })
         case let .projectArtifacts(rules):
             let urls = await Self.withoutRealWork(projects.value.artifacts(for: rules))
             let home = home
@@ -81,6 +83,40 @@ nonisolated struct Scanner: Sendable {
 
     private func exists(_ url: URL) -> Bool {
         FileManager.default.fileExists(atPath: url.path(percentEncoded: false))
+    }
+
+    // MARK: - Versions
+
+    /// Versions in `folder` other than the newest and the current one. The newest is kept too because
+    /// tools like Claude Code download the next version before switching their launcher to it.
+    func oldVersions(in folder: URL, current: CleanTarget.CurrentVersion?) -> [URL] {
+        let versions = children(of: folder).filter { $0.lastPathComponent.first?.isNumber == true }
+        guard let newest = versions.max(by: { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }) else { return [] }
+        var keep = [newest.lastPathComponent]
+        if let current {
+            // Any version could be the one in use, so offer none.
+            guard let name = currentVersion(current, in: folder) else { return [] }
+            keep.append(name)
+        }
+        return versions.filter { !keep.contains($0.lastPathComponent) }
+    }
+
+    /// The name of the version `current` points at inside `folder`, or nil when it can't be read.
+    func currentVersion(_ current: CleanTarget.CurrentVersion, in folder: URL) -> String? {
+        switch current {
+        case let .link(path):
+            let target = home.appending(path: path).resolvingSymlinksInPath()
+            guard exists(target) else { return nil }
+            let base = folder.resolvingSymlinksInPath().path(percentEncoded: false).trimmingSuffix("/") + "/"
+            let resolved = target.path(percentEncoded: false)
+            guard resolved.hasPrefix(base) else { return nil }
+            return resolved.dropFirst(base.count).split(separator: "/").first.map(String.init)
+        case let .file(path):
+            guard let text = try? String(contentsOf: home.appending(path: path), encoding: .utf8) else { return nil }
+            let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard name.first?.isNumber == true, !name.contains("/") else { return nil }
+            return name
+        }
     }
 
     // MARK: - Real work

@@ -5,7 +5,7 @@ import SwiftUI
 /// so whatever a developer actually uses floats to the top.
 enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
     case xcode, javascript, rust, go, python, java, android, flutter, dotnet, php, ruby, buildTools, gameEngines
-    case claude, codex, aiModels, editors, homebrew, testBrowsers, logs
+    case claude, codex, aiAgents, aiModels, editors, homebrew, testBrowsers, logs
 
     var id: Self { self }
 
@@ -27,7 +27,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .android, .flutter, .gameEngines, .logs: .platforms
         case .javascript, .rust, .go, .python, .java, .dotnet, .php, .ruby, .buildTools: .languages
-        case .xcode, .claude, .codex, .aiModels, .editors, .homebrew, .testBrowsers: .tools
+        case .xcode, .claude, .codex, .aiAgents, .aiModels, .editors, .homebrew, .testBrowsers: .tools
         }
     }
 
@@ -48,6 +48,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
         case .gameEngines: "Game Engines"
         case .claude: "Claude Code"
         case .codex: "Codex"
+        case .aiAgents: "AI Agents"
         case .aiModels: "Local AI Models"
         case .editors: "Editors and IDEs"
         case .homebrew: "Homebrew"
@@ -71,8 +72,9 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
         case .ruby: "Bundler, rbenv and gem caches"
         case .buildTools: "Elixir, Haskell, Zig, CMake, Terraform and Bazel"
         case .gameEngines: "Unity, Unreal and Godot caches"
-        case .claude: "Old transcripts, checkpoints and debug logs, memory is kept"
+        case .claude: "Old transcripts, checkpoints, debug logs and old versions, memory is kept"
         case .codex: "Logs, caches and old sessions, config and history are kept"
+        case .aiAgents: "Copilot and Cursor Agent old versions"
         case .aiModels: "Hugging Face and LM Studio downloads, Ollama logs"
         case .editors: "VS Code, Cursor and JetBrains caches and logs"
         case .homebrew: "Downloaded bottles and source archives"
@@ -98,6 +100,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
         case .gameEngines: .gamecontrollerFill
         case .claude: .asteriskCircleFill
         case .codex: .appleTerminalFill
+        case .aiAgents: .sparkles
         case .aiModels: .brain
         case .editors: .curlybracesSquareFill
         case .homebrew: .mugFill
@@ -123,6 +126,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
         case .gameEngines: .purple
         case .claude: .orange
         case .codex: .gray
+        case .aiAgents: .purple
         case .aiModels: .pink
         case .editors: .blue
         case .homebrew: .orange
