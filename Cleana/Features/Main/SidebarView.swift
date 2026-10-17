@@ -28,7 +28,7 @@ struct SidebarView: View {
                                 subtitle: nil,
                                 symbol: category.symbol,
                                 color: category.color,
-                                size: store.hasResults ? store.selectedSize(category) : nil
+                                size: store.isScanned(category) ? store.selectedSize(category) : nil
                             )
                             .tag(Route.category(category))
                         }

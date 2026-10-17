@@ -13,7 +13,7 @@ struct CategoryView: View {
                 header
                 cleanBanner
                     .transition(.move(edge: .top).combined(with: .opacity))
-                if !store.hasResults && !store.phase.isBusy {
+                if !store.isScanned(category) && !store.phase.isBusy {
                     emptyState
                 }
                 ForEach(Catalog.targets(in: category)) { target in
@@ -73,7 +73,7 @@ struct CategoryView: View {
                 Text(category.subtitle).foregroundStyle(.secondary)
             }
             Spacer()
-            if store.hasResults {
+            if store.isScanned(category) {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(store.selectedSize(category).byteText)
                         .font(.title2.weight(.semibold))
@@ -92,10 +92,10 @@ struct CategoryView: View {
         HStack(spacing: 12) {
             Image(systemSymbol: .magnifyingglass)
                 .tile(color: .accentColor, size: 28)
-            Text("Run a scan to see what can be cleaned.")
+            Text("Scan \(category.title) to see what can be cleaned.")
                 .foregroundStyle(.secondary)
             Spacer()
-            Button("Scan", systemSymbol: .magnifyingglass) { store.scan() }
+            Button("Scan", systemSymbol: .magnifyingglass) { store.scan(category) }
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
         }

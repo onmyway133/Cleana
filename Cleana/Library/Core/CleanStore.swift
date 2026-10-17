@@ -56,14 +56,21 @@ final class CleanStore {
 
     func selectedSize(_ category: CleanCategory) -> Int64 { selectedSize(items(in: category)) }
 
-    /// Every category before a scan; afterwards only the ones with something found, biggest first.
+    /// Every category before a scan; afterwards the ones with something found, biggest first,
+    /// then the ones not scanned yet.
     var visibleCategories: [CleanCategory] {
         guard hasResults else { return CleanCategory.allCases }
         // Sorted by the size the sidebar shows (selected), then by everything found.
         let sizes = Dictionary(uniqueKeysWithValues: CleanCategory.allCases.map { ($0, (selectedSize($0), totalSize($0))) })
-        return CleanCategory.allCases
+        let found = CleanCategory.allCases
             .filter { sizes[$0]!.1 > 0 }
             .sorted { sizes[$0]! > sizes[$1]! }
+        return found + CleanCategory.allCases.filter { !isScanned($0) && !found.contains($0) }
+    }
+
+    /// Whether every target of `category` has been scanned, by a full scan or the category's own.
+    func isScanned(_ category: CleanCategory) -> Bool {
+        Catalog.targets(in: category).allSatisfy { results[$0.id] != nil }
     }
 
     func visibleCategories(in group: CleanCategory.Group) -> [CleanCategory] {
@@ -99,11 +106,10 @@ final class CleanStore {
     // MARK: - Scan
 
     /// Scans every target, or only `category`'s while keeping the other results.
-    /// The first scan always covers everything, since the sidebar lists only categories with results.
     func scan(_ category: CleanCategory? = nil) {
         guard !phase.isBusy, Plan.shared.allowsScan() else { return }
         work?.cancel()
-        let targets = category.flatMap { hasResults ? Catalog.targets(in: $0) : nil } ?? Catalog.targets
+        let targets = category.map(Catalog.targets(in:)) ?? Catalog.targets
         let ids = Set(targets.map(\.id))
         for id in ids {
             selection.subtract(results[id]?.items.map(\.url) ?? [])
