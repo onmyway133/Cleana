@@ -12,14 +12,22 @@ nonisolated extension Catalog {
         ),
         CleanTarget(
             id: "ai.claudeScratch", category: .claude,
-            title: "Claude Code Scratch", subtitle: "Checkpoints, debug logs, snapshots, paste and image caches",
+            title: "Claude Code Scratch", subtitle: "Debug logs, shell snapshots, image and tool caches",
             symbol: .appleTerminalFill,
             source: .contents([
-                ".claude/file-history", ".claude/debug", ".claude/paste-cache", ".claude/shell-snapshots",
-                ".claude/session-env", ".claude/todos", ".claude/statsig", ".claude/logs", ".claude/cache",
-                ".claude/image-cache",
+                ".claude/debug", ".claude/shell-snapshots", ".claude/session-env", ".claude/todos",
+                ".claude/statsig", ".claude/logs", ".claude/cache", ".claude/image-cache",
             ]),
-            preselect: .staleAfter(days: 7),
+            // Claude Code clears these itself after 30 days by default (cleanupPeriodDays).
+            preselect: .staleAfter(days: 30),
+            inUse: [.recentlyWritten(minutes: 60)]
+        ),
+        CleanTarget(
+            id: "ai.claudeCheckpoints", category: .claude,
+            title: "Claude Code Checkpoints and Pastes", subtitle: "Removing them stops rewind and loses pasted text in old sessions",
+            symbol: .arrowUturnBackwardCircleFill,
+            source: .contents([".claude/file-history", ".claude/paste-cache"]),
+            preselect: .none,
             inUse: [.recentlyWritten(minutes: 60)]
         ),
         CleanTarget(
