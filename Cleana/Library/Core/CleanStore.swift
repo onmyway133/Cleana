@@ -98,20 +98,27 @@ final class CleanStore {
 
     // MARK: - Scan
 
-    func scan() {
+    /// Scans every target, or only `category`'s while keeping the other results.
+    /// The first scan always covers everything, since the sidebar lists only categories with results.
+    func scan(_ category: CleanCategory? = nil) {
         guard !phase.isBusy, Plan.shared.allowsScan() else { return }
         work?.cancel()
+        let targets = category.flatMap { hasResults ? Catalog.targets(in: $0) : nil } ?? Catalog.targets
+        let ids = Set(targets.map(\.id))
+        for id in ids {
+            selection.subtract(results[id]?.items.map(\.url) ?? [])
+            results[id] = nil
+        }
         phase = .scanning
         cleaning = nil
         progress = 0
-        results = [:]
-        selection = []
         let roots = Settings.shared.projectRoots
-        let rules = Catalog.projectRules
-        let projects = Task { await ProjectIndex.build(roots: roots, rules: rules) }
+        let rules = Catalog.projectRules(for: targets)
+        let projects = Task { rules.isEmpty ? ProjectIndex() : await ProjectIndex.build(roots: roots, rules: rules) }
         projectsWork = projects
         let scanner = Scanner(projects: projects)
-        let targets = Catalog.targets
+        // Folders other categories already list stay theirs.
+        let kept = Set(results.values.flatMap { $0.items.map(\.url) })
 
         work = Task {
             await withTaskGroup(of: TargetResult.self) { group in
@@ -119,7 +126,7 @@ final class CleanStore {
                     group.addTask { await scanner.scan(target) }
                 }
                 var done = 0
-                var claimed = Set<URL>()
+                var claimed = kept
                 for await found in group {
                     done += 1
                     // A folder matched by two targets (like `build` for Gradle and CMake) is listed once.

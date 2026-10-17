@@ -9,3 +9,10 @@ enum Route: Hashable {
     case category(CleanCategory)
     case settings(SettingsPane)
 }
+
+extension Route {
+    /// The tool this route shows, so Scan can refresh just that one.
+    var category: CleanCategory? {
+        if case let .category(category) = self { category } else { nil }
+    }
+}

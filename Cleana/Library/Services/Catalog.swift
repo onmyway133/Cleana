@@ -5,7 +5,10 @@ nonisolated enum Catalog {
     static let targets: [CleanTarget] = xcode + javascript + python + rustGo + jvm + languages + ai + tools + system
 
     /// Every project rule, so one walk over the project folders serves all targets.
-    static var projectRules: [ProjectRule] {
+    static var projectRules: [ProjectRule] { projectRules(for: targets) }
+
+    /// The project rules `targets` need, so scanning a few targets walks only for those.
+    static func projectRules(for targets: [CleanTarget]) -> [ProjectRule] {
         targets.flatMap { target -> [ProjectRule] in
             switch target.source {
             case let .projectArtifacts(rules): rules

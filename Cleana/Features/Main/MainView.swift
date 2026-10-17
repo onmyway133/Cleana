@@ -69,8 +69,8 @@ struct MainView: View {
                 Button { store.cancel() } label: { Label("Stop", systemSymbol: .stopFill) }
                     .help("Stop (⌘.)")
             } else {
-                Button { store.scan() } label: { Label("Scan", systemSymbol: .arrowClockwise) }
-                    .help("Scan (⌘R)")
+                Button { store.scan(route?.category) } label: { Label("Scan", systemSymbol: .arrowClockwise) }
+                    .help(route?.category.map { "Scan \($0.title) again (⌘R)" } ?? "Scan (⌘R)")
                 Button(action: requestClean) { Label("Clean", systemSymbol: .trash) }
                     .disabled(store.selectedItems.isEmpty)
                     .help("Clean selected (⌘⌫)")

@@ -22,7 +22,7 @@ struct CleanaCommands: Commands {
         }
 
         CommandMenu("Clean") {
-            Button("Scan") { store.scan() }
+            Button("Scan") { store.scan(actions?.route.wrappedValue?.category) }
                 .keyboardShortcut("r")
                 .disabled(store.phase.isBusy)
             Button("Clean Selected…") { actions?.requestClean() }
