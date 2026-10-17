@@ -85,6 +85,14 @@ nonisolated extension Catalog {
             inUse: [.recentlyWritten(minutes: 60)]
         ),
         CleanTarget(
+            id: "ai.geminiSessions", category: .aiAgents,
+            title: "Gemini CLI Sessions", subtitle: "Chats by project, review before removing",
+            symbol: .bubbleLeftAndBubbleRightFill,
+            source: .contents([".gemini/tmp"], excluding: ["bin"]),
+            preselect: .none,
+            inUse: [.recentlyWritten(minutes: 60)]
+        ),
+        CleanTarget(
             id: "ai.editorCaches", category: .editors,
             title: "Editor Caches", subtitle: "VS Code and Cursor caches and logs, settings are kept",
             symbol: .chevronLeftForwardslashChevronRight,

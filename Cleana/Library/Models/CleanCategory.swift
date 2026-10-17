@@ -74,7 +74,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
         case .gameEngines: "Unity, Unreal and Godot caches"
         case .claude: "Old transcripts, debug logs, old versions and app caches, memory is kept"
         case .codex: "Logs, caches, old sessions and app caches, config and history are kept"
-        case .aiAgents: "Old Copilot and Cursor Agent versions, opencode and ChatGPT caches"
+        case .aiAgents: "Gemini sessions, old Copilot and Cursor Agent versions, opencode and ChatGPT caches"
         case .aiModels: "Hugging Face and LM Studio downloads, Ollama logs"
         case .editors: "VS Code, Cursor, Zed and JetBrains caches and logs"
         case .homebrew: "Downloaded bottles and source archives"

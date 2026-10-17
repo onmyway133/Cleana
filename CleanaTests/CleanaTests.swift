@@ -31,7 +31,7 @@ struct SafetyTests {
 
     @Test func rejectsAIAgentData() {
         for path in [
-            ".claude.json", ".codex/auth.json", ".codex/worktrees/app", ".gemini/tmp/abc/chats", ".copilot/session-state/1",
+            ".claude.json", ".codex/auth.json", ".codex/worktrees/app", ".gemini/oauth_creds.json", ".copilot/session-state/1",
             ".cursor/projects/app/agent-transcripts", "Library/Application Support/Claude/vm_bundles/claudevm.bundle",
             "Library/Application Support/Claude/local-agent-mode-sessions/x", "Library/Application Support/Zed/threads",
         ] {
