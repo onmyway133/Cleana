@@ -193,8 +193,9 @@ nonisolated struct Scanner: Sendable {
     private func simulators(available: Bool) async -> [ScanItem] {
         guard let data = try? await Shell.run("/usr/bin/xcrun", ["simctl", "list", "devices", "-j"]) else { return [] }
         let folder = home.appending(path: "Library/Developer/CoreSimulator/Devices")
+        // A running simulator is never offered.
         return await withTaskGroup(of: ScanItem?.self) { group in
-            for device in SimulatorList.devices(from: data) where device.isAvailable == available {
+            for device in SimulatorList.devices(from: data) where device.isAvailable == available && !device.isBooted {
                 group.addTask {
                     let url = folder.appending(path: device.udid)
                     guard !Task.isCancelled, exists(url) else { return nil }

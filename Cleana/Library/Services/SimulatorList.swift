@@ -10,6 +10,8 @@ nonisolated enum SimulatorList {
         /// Size of the device's data folder as reported by simctl.
         let size: Int64?
         let lastUsed: Date?
+        /// Running, booting or shutting down, so not safe to delete.
+        var isBooted = false
     }
 
     private struct Root: Decodable {
@@ -22,6 +24,7 @@ nonisolated enum SimulatorList {
         let isAvailable: Bool?
         let dataPathSize: Int64?
         let lastUsedAt: String?
+        let state: String?
     }
 
     static func devices(from data: Data) -> [Device] {
@@ -35,7 +38,8 @@ nonisolated enum SimulatorList {
                     runtime: runtimeName(runtime),
                     isAvailable: $0.isAvailable == true,
                     size: $0.dataPathSize,
-                    lastUsed: $0.lastUsedAt.flatMap { dates.date(from: $0) }
+                    lastUsed: $0.lastUsedAt.flatMap { dates.date(from: $0) },
+                    isBooted: $0.state.map { $0 != "Shutdown" } ?? false
                 )
             }
         }

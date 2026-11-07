@@ -98,6 +98,17 @@ struct SimulatorListTests {
         #expect(devices[0] == .init(udid: "A", name: "iPhone 15", runtime: "iOS 17.2", isAvailable: false, size: 42, lastUsed: Date(timeIntervalSince1970: 1_790_941_767)))
         #expect(devices[1].isAvailable && devices[1].lastUsed == nil)
     }
+
+    @Test func marksRunningDevicesAsBooted() {
+        let json = """
+        {"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-26-0":[
+          {"udid":"A","name":"iPhone 17","isAvailable":true,"state":"Booted"},
+          {"udid":"B","name":"iPhone Air","isAvailable":true,"state":"Shutdown"},
+          {"udid":"C","name":"iPad","isAvailable":true,"state":"Shutting Down"}]}}
+        """
+        let devices = SimulatorList.devices(from: Data(json.utf8))
+        #expect(devices.filter(\.isBooted).map(\.udid).sorted() == ["A", "C"])
+    }
 }
 
 struct ProjectIndexTests {
