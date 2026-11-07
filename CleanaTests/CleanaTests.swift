@@ -761,3 +761,34 @@ struct AppCacheScannerTests {
         #expect(found.items.map(\.name) == ["com.example.big"])
     }
 }
+
+struct LargeFileScannerTests {
+    @Test func labelsFilesByKind() {
+        #expect(LargeFileScanner.kind(of: URL(filePath: "/x/UniversalMac.ipsw")) == .restoreImage)
+        #expect(LargeFileScanner.kind(of: URL(filePath: "/x/Xcode.xip")) == .installer)
+        #expect(LargeFileScanner.kind(of: URL(filePath: "/x/Linux.utm")) == .virtualMachine)
+        #expect(LargeFileScanner.kind(of: URL(filePath: "/x/clip.mov")) == .video)
+        #expect(LargeFileScanner.kind(of: URL(filePath: "/x/backup.zip")) == .archive)
+        #expect(LargeFileScanner.kind(of: URL(filePath: "/x/data.bin")) == .other)
+    }
+
+    @Test func findsBigFilesAndSkipsBuildFolders() async throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let fm = FileManager.default
+        for folder in ["Downloads", "Documents/app/node_modules/pkg", "Documents/Lib.photoslibrary", "Movies/Linux.utm/Data", "Desktop/.hidden"] {
+            try fm.createDirectory(at: home.appending(path: folder), withIntermediateDirectories: true)
+        }
+        let big = Data(count: 200_000)
+        try big.write(to: home.appending(path: "Downloads/Xcode.xip"))
+        try Data(count: 10).write(to: home.appending(path: "Downloads/small.txt"))
+        try big.write(to: home.appending(path: "Documents/app/node_modules/pkg/blob"))
+        try big.write(to: home.appending(path: "Documents/Lib.photoslibrary/photo"))
+        try big.write(to: home.appending(path: "Movies/Linux.utm/Data/disk.img"))
+        try big.write(to: home.appending(path: "Desktop/.hidden/blob"))
+
+        let found = await LargeFileScanner.scan(home: home, minimumSize: 100_000)
+        #expect(Set(found.items.map(\.name)) == ["Xcode.xip", "Linux.utm"])
+        #expect(found.items.first { $0.name == "Xcode.xip" }?.detail == "Installer · Downloads")
+    }
+}

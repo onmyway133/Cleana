@@ -135,7 +135,7 @@ struct ReviewPage: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 Toggle(isOn: Binding(get: { store.selectionState == true }, set: { store.setAllSelected($0) })) {
-                    Text("\(store.items.count) items")
+                    Text(store.items.count == 1 ? "1 item" : "\(store.items.count) items")
                         .font(.headline)
                 }
                 .toggleStyle(.checkbox)

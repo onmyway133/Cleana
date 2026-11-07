@@ -31,6 +31,7 @@ struct MainView: View {
             if UserDefaults.standard.string(forKey: "debug.storage") != nil { route = .storage }
             if UserDefaults.standard.string(forKey: "debug.spaceMap") != nil { route = .spaceMap }
             if UserDefaults.standard.string(forKey: "debug.appCaches") != nil { route = .appCaches }
+            if UserDefaults.standard.string(forKey: "debug.largeFiles") != nil { route = .largeFiles }
             #endif
         }
         // Cleaning frees space and the app may have been away while disks changed.
@@ -51,6 +52,7 @@ struct MainView: View {
         case let .group(group): GroupView(group: group, route: $route)
         case let .category(category): CategoryView(category: category, route: $route)
         case .appCaches: AppCachesView()
+        case .largeFiles: LargeFilesView()
         case let .settings(pane): SettingsDetailView(pane: pane)
         }
     }

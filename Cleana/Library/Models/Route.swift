@@ -12,6 +12,8 @@ enum Route: Hashable {
     case category(CleanCategory)
     /// Every app's cache folder, to review and pick from.
     case appCaches
+    /// Big files in the user's own folders, to review and pick from.
+    case largeFiles
     case settings(SettingsPane)
 }
 
@@ -40,7 +42,7 @@ extension Route {
     /// Pages under Review, which bring their own Scan and Move to Trash.
     var isReview: Bool {
         switch self {
-        case .appCaches: true
+        case .appCaches, .largeFiles: true
         default: false
         }
     }

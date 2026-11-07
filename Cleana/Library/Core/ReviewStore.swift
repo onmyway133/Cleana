@@ -11,6 +11,7 @@ nonisolated struct ReviewScan: Sendable {
 @MainActor @Observable
 final class ReviewStore {
     static let appCaches = ReviewStore(scanner: { await AppCacheScanner.scan() }, inUseReason: AppCacheScanner.inUseReason)
+    static let largeFiles = ReviewStore(scanner: { await LargeFileScanner.scan() }, inUseReason: { _ in nil })
 
     private let scanner: @concurrent @Sendable () async -> ReviewScan
     private let inUseReason: @MainActor (ScanItem) -> String?
