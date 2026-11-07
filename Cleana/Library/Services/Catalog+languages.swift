@@ -39,10 +39,18 @@ nonisolated extension Catalog {
                 ProjectRule(markers: ["cabal.project"], folders: ["dist-newstyle"]),
                 ProjectRule(markers: ["build.zig"], folders: ["zig-cache", ".zig-cache", "zig-out"]),
                 ProjectRule(markers: ["CMakeLists.txt"], folders: ["build", "cmake-build-debug", "cmake-build-release"]),
+            ]),
+            preselect: .staleAfter(days: 30)
+        ),
+        CleanTarget(
+            id: "lang.terraform", category: .buildTools,
+            title: "Terraform Folders", subtitle: "Providers and modules, can also hold backend settings, check first",
+            symbol: .serverRack,
+            source: .projectArtifacts([
                 ProjectRule(markers: [".terraform.lock.hcl"], folders: [".terraform"]),
                 ProjectRule(markers: ["terragrunt.hcl"], folders: [".terragrunt-cache"]),
             ]),
-            preselect: .staleAfter(days: 30)
+            preselect: .none
         ),
         CleanTarget(
             id: "lang.gameEngines", category: .gameEngines,
@@ -69,9 +77,16 @@ nonisolated extension Catalog {
         ),
         CleanTarget(
             id: "lang.buildCaches", category: .buildTools,
-            title: "Package Caches", subtitle: "Hex, Cabal and Zig downloads",
+            title: "Package Caches", subtitle: "Hex and Zig downloads",
             symbol: .archiveboxFill,
-            source: .paths([".hex/cache", ".cabal/packages", ".cache/zig"])
+            source: .paths([".hex/cache", ".cache/zig"])
+        ),
+        CleanTarget(
+            id: "lang.cabal", category: .buildTools,
+            title: "Cabal Packages", subtitle: "Haskell packages, the next build downloads and rebuilds them all",
+            symbol: .archiveboxFill,
+            source: .paths([".cabal/packages"]),
+            preselect: .none
         ),
         CleanTarget(
             id: "lang.nuget", category: .dotnet,
@@ -82,9 +97,9 @@ nonisolated extension Catalog {
         ),
         CleanTarget(
             id: "lang.pub", category: .flutter,
-            title: "Pub Cache", subtitle: "Dart packages, every project downloads them again",
+            title: "Pub Cache", subtitle: "Dart packages, every project downloads them again. Global tools are kept",
             symbol: .shippingboxFill,
-            source: .paths([".pub-cache"]),
+            source: .paths([".pub-cache/hosted", ".pub-cache/git"]),
             preselect: .none
         ),
     ]

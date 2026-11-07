@@ -34,9 +34,10 @@ nonisolated extension Catalog {
         ),
         CleanTarget(
             id: "python.conda", category: .python,
-            title: "Conda Packages", subtitle: "Package tarballs kept after install",
+            title: "Conda Packages", subtitle: "Environments link to these, so cleaning can free less than shown",
             symbol: .cubeFill,
-            source: .paths([".conda/pkgs", "miniconda3/pkgs", "anaconda3/pkgs", "miniforge3/pkgs", "mambaforge/pkgs"])
+            source: .paths([".conda/pkgs", "miniconda3/pkgs", "anaconda3/pkgs", "miniforge3/pkgs", "mambaforge/pkgs"]),
+            preselect: .none
         ),
     ]
 }
