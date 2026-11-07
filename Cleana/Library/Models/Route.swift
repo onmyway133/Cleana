@@ -6,13 +6,30 @@ enum Route: Hashable {
     case uninstaller
     case storage
     case spaceMap
+    /// A group of tools, like Languages, shown as cards to drill into.
+    case group(CleanCategory.Group)
+    /// One tool, opened from its group, Smart Scan or a shortcut.
     case category(CleanCategory)
     case settings(SettingsPane)
 }
 
 extension Route {
-    /// The tool this route shows, so Scan can refresh just that one.
+    /// The tool this route shows.
     var category: CleanCategory? {
         if case let .category(category) = self { category } else { nil }
+    }
+
+    /// What Scan refreshes on this route: one tool, one group's tools, or everything when nil.
+    var scanScope: [CleanCategory]? {
+        switch self {
+        case let .category(category): [category]
+        case let .group(group): group.categories
+        default: nil
+        }
+    }
+
+    /// The sidebar row to highlight. A tool keeps its group selected, like a folder in Space Map.
+    var sidebarRoute: Route {
+        if case let .category(category) = self { .group(category.group) } else { self }
     }
 }

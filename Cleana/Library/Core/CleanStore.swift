@@ -77,6 +77,16 @@ final class CleanStore {
         visibleCategories.filter { $0.group == group }
     }
 
+    /// Every tool of `group`, biggest first after a scan, including ones with nothing found.
+    func categories(in group: CleanCategory.Group) -> [CleanCategory] {
+        let visible = visibleCategories(in: group)
+        return visible + group.categories.filter { !visible.contains($0) }
+    }
+
+    func isScanned(_ group: CleanCategory.Group) -> Bool { group.categories.contains(where: isScanned) }
+    func selectedSize(_ group: CleanCategory.Group) -> Int64 { group.categories.reduce(0) { $0 + selectedSize($1) } }
+    func totalSize(_ group: CleanCategory.Group) -> Int64 { group.categories.reduce(0) { $0 + totalSize($1) } }
+
     var allItems: [ScanItem] { results.values.flatMap(\.items) }
     var totalSize: Int64 { allItems.reduce(0) { $0 + $1.size } }
     var selectedItems: [ScanItem] { allItems.filter { selection.contains($0.url) } }
@@ -105,11 +115,14 @@ final class CleanStore {
 
     // MARK: - Scan
 
-    /// Scans every target, or only `category`'s while keeping the other results.
-    func scan(_ category: CleanCategory? = nil) {
+    /// Scans one tool while keeping the other results.
+    func scan(_ category: CleanCategory) { scan([category]) }
+
+    /// Scans every target, or only those of `categories` while keeping the other results.
+    func scan(_ categories: [CleanCategory]? = nil) {
         guard !phase.isBusy, Plan.shared.allowsScan() else { return }
         work?.cancel()
-        let targets = category.map(Catalog.targets(in:)) ?? Catalog.targets
+        let targets = categories.map { $0.flatMap(Catalog.targets(in:)) } ?? Catalog.targets
         let ids = Set(targets.map(\.id))
         for id in ids {
             selection.subtract(results[id]?.items.map(\.url) ?? [])

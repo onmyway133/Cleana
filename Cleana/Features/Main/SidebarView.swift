@@ -8,7 +8,8 @@ struct SidebarView: View {
     @State private var spaceMap = SpaceMapStore.shared
 
     var body: some View {
-        List(selection: $route) {
+        // A tool opened from its group keeps the group row selected.
+        List(selection: Binding(get: { route?.sidebarRoute }, set: { route = $0 })) {
             SidebarRow(title: "Smart Scan", subtitle: scanSubtitle, symbol: .sparkles, color: .accentColor, size: nil)
                 .tag(Route.scan)
             SidebarRow(title: "Uninstaller", subtitle: nil, symbol: .xmarkBinFill, color: .red, size: nil)
@@ -18,21 +19,16 @@ struct SidebarView: View {
             SidebarRow(title: "Space Map", subtitle: spaceMapSubtitle, symbol: .squareGrid3x3Fill, color: .green, size: nil)
                 .tag(Route.spaceMap)
 
-            ForEach(CleanCategory.Group.allCases) { group in
-                let categories = store.visibleCategories(in: group)
-                if !categories.isEmpty {
-                    Section(group.title) {
-                        ForEach(categories) { category in
-                            SidebarRow(
-                                title: category.title,
-                                subtitle: nil,
-                                symbol: category.symbol,
-                                color: category.color,
-                                size: store.isScanned(category) ? store.selectedSize(category) : nil
-                            )
-                            .tag(Route.category(category))
-                        }
-                    }
+            Section("Clean") {
+                ForEach(CleanCategory.Group.allCases) { group in
+                    SidebarRow(
+                        title: group.title,
+                        subtitle: nil,
+                        symbol: group.symbol,
+                        color: group.color,
+                        size: store.isScanned(group) ? store.selectedSize(group) : nil
+                    )
+                    .tag(Route.group(group))
                 }
             }
 
@@ -44,7 +40,6 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-        .animation(.smooth, value: store.visibleCategories)
     }
 
     private var storageSubtitle: String? {

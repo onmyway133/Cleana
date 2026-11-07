@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0B4A32A3A5C86B1F25B1F74E /* Route.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C83828600B9F53DB25468F0 /* Route.swift */; };
 		11FE7E88FC73DA85D80171FD /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 031B7FD920E1DD7860967408 /* AppIcon.icon */; };
+		149946EDCEAB91297A6C1588 /* GroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1085A388E84A9A5A491E6376 /* GroupView.swift */; };
 		15596EB8EEF35C8CA870922F /* TargetCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B2CBF52DE88D157C4BA3A4 /* TargetCard.swift */; };
 		1901470E8E37E676FB53D8A3 /* ProjectIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62857FCC2B5C3675D8EB378D /* ProjectIndex.swift */; };
 		1A0B207210B87605B77E18B0 /* AppLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F1FF067BB8C5E9B832985 /* AppLibrary.swift */; };
@@ -99,6 +100,7 @@
 /* Begin PBXFileReference section */
 		0304A77850B1251734DCE4A5 /* SettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPane.swift; sourceTree = "<group>"; };
 		031B7FD920E1DD7860967408 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		1085A388E84A9A5A491E6376 /* GroupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupView.swift; sourceTree = "<group>"; };
 		13CF8D8AE143D61964AD41EF /* Cleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cleaner.swift; sourceTree = "<group>"; };
 		15CEFA4F8E9864CE8EB34A6D /* VolumeList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeList.swift; sourceTree = "<group>"; };
 		1EA2F7E8F0F612B2F8DD012D /* SpaceMapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceMapTests.swift; sourceTree = "<group>"; };
@@ -275,6 +277,7 @@
 			isa = PBXGroup;
 			children = (
 				E517B08DEC468AAEAAFCFB7C /* CategoryView.swift */,
+				1085A388E84A9A5A491E6376 /* GroupView.swift */,
 				3CEA62F74B100FEE8B26B816 /* ItemRow.swift */,
 				92B2CBF52DE88D157C4BA3A4 /* TargetCard.swift */,
 			);
@@ -610,6 +613,7 @@
 				49E3131FF622C11D1146D596 /* FoldersPane.swift in Sources */,
 				1DF88AD656B7709163FC5038 /* FullDiskAccess.swift in Sources */,
 				542FDE17F27EBDCFB65EFDE7 /* GeneralPane.swift in Sources */,
+				149946EDCEAB91297A6C1588 /* GroupView.swift in Sources */,
 				CDE1F9A1D997218333DA2D5E /* HomeView.swift in Sources */,
 				225C385588510012C2E6594B /* InstalledApp.swift in Sources */,
 				5E4638FF5495B6E0BB2573C2 /* ItemRow.swift in Sources */,

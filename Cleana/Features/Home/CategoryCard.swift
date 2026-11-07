@@ -6,6 +6,7 @@ struct CategoryCard: View {
     let totalSize: Int64
     let selectedSize: Int64
     let itemCount: Int
+    var isScanned = true
     let action: () -> Void
     @State private var isHovered = false
 
@@ -41,6 +42,7 @@ struct CategoryCard: View {
     }
 
     private var detail: String {
-        itemCount == 0 ? "Nothing found" : "\(itemCount == 1 ? "1 item" : "\(itemCount) items") · \(totalSize.byteText)"
+        if !isScanned { return "Not scanned yet" }
+        return itemCount == 0 ? "Nothing found" : "\(itemCount == 1 ? "1 item" : "\(itemCount) items") · \(totalSize.byteText)"
     }
 }

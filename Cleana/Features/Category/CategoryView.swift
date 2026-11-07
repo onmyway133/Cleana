@@ -4,12 +4,14 @@ import SwiftUI
 /// One category: a glass card per target, each listing the items it found.
 struct CategoryView: View {
     let category: CleanCategory
+    @Binding var route: Route?
     @Environment(CleanStore.self) private var store
     @State private var showsFailures = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                GroupBreadcrumbs(category: category, route: $route)
                 header
                 cleanBanner
                     .transition(.move(edge: .top).combined(with: .opacity))

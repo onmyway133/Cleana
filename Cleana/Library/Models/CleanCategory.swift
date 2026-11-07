@@ -21,6 +21,32 @@ enum CleanCategory: String, CaseIterable, Identifiable, Sendable {
             case .tools: "Tools"
             }
         }
+
+        var subtitle: String {
+            switch self {
+            case .platforms: "Android, Flutter, game engines and system logs"
+            case .languages: "Project build folders and package caches for each language"
+            case .tools: "Xcode, AI coding tools, editors, Homebrew and test browsers"
+            }
+        }
+
+        var symbol: SFSymbol {
+            switch self {
+            case .platforms: .laptopcomputerAndIphone
+            case .languages: .chevronLeftForwardslashChevronRight
+            case .tools: .wrenchAndScrewdriverFill
+            }
+        }
+
+        var color: Color {
+            switch self {
+            case .platforms: .teal
+            case .languages: .indigo
+            case .tools: .orange
+            }
+        }
+
+        var categories: [CleanCategory] { CleanCategory.allCases.filter { $0.group == self } }
     }
 
     var group: Group {

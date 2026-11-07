@@ -47,8 +47,17 @@ struct MainView: View {
         case .uninstaller: UninstallerView()
         case .storage: StorageView(route: $route)
         case .spaceMap: SpaceMapView()
-        case let .category(category): CategoryView(category: category)
+        case let .group(group): GroupView(group: group, route: $route)
+        case let .category(category): CategoryView(category: category, route: $route)
         case let .settings(pane): SettingsDetailView(pane: pane)
+        }
+    }
+
+    private var scanHelp: String {
+        switch route {
+        case let .category(category): "Scan \(category.title) again (⌘R)"
+        case let .group(group): "Scan \(group.title) (⌘R)"
+        default: "Scan (⌘R)"
         }
     }
 
@@ -69,8 +78,8 @@ struct MainView: View {
                 Button { store.cancel() } label: { Label("Stop", systemSymbol: .stopFill) }
                     .help("Stop (⌘.)")
             } else {
-                Button { store.scan(route?.category) } label: { Label("Scan", systemSymbol: .arrowClockwise) }
-                    .help(route?.category.map { "Scan \($0.title) again (⌘R)" } ?? "Scan (⌘R)")
+                Button { store.scan(route?.scanScope) } label: { Label("Scan", systemSymbol: .arrowClockwise) }
+                    .help(scanHelp)
                 Button(action: requestClean) { Label("Clean", systemSymbol: .trash) }
                     .disabled(store.selectedItems.isEmpty)
                     .help("Clean selected (⌘⌫)")

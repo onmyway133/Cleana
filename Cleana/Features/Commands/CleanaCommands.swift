@@ -22,7 +22,7 @@ struct CleanaCommands: Commands {
         }
 
         CommandMenu("Clean") {
-            Button("Scan") { store.scan(actions?.route.wrappedValue?.category) }
+            Button("Scan") { store.scan(actions?.route.wrappedValue?.scanScope) }
                 .keyboardShortcut("r")
                 .disabled(store.phase.isBusy)
             Button("Clean Selected…") { actions?.requestClean() }
@@ -36,8 +36,8 @@ struct CleanaCommands: Commands {
         CommandGroup(before: .sidebar) {
             Button("Smart Scan") { actions?.route.wrappedValue = .scan }
                 .keyboardShortcut("0")
-            ForEach(Array(store.visibleCategories.prefix(9).enumerated()), id: \.element) { index, category in
-                Button(category.title) { actions?.route.wrappedValue = .category(category) }
+            ForEach(Array(CleanCategory.Group.allCases.enumerated()), id: \.element) { index, group in
+                Button(group.title) { actions?.route.wrappedValue = .group(group) }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
             }
             Divider()
