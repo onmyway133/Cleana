@@ -57,7 +57,7 @@ struct AppRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: app.url.path(percentEncoded: false)))
+            Image(nsImage: Self.icon(for: app.url))
                 .resizable()
                 .frame(width: 32, height: 32)
                 .accessibilityHidden(true)
@@ -74,6 +74,16 @@ struct AppRow: View {
             }
         }
         .padding(.vertical, 3)
+    }
+
+    /// Rows redraw every time an app's size comes in, so keep each icon instead of asking NSWorkspace again.
+    private static let icons = NSCache<NSURL, NSImage>()
+
+    private static func icon(for url: URL) -> NSImage {
+        if let cached = icons.object(forKey: url as NSURL) { return cached }
+        let icon = NSWorkspace.shared.icon(forFile: url.path(percentEncoded: false))
+        icons.setObject(icon, forKey: url as NSURL)
+        return icon
     }
 
     private var subtitle: String {

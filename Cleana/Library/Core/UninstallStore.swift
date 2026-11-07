@@ -9,6 +9,7 @@ final class UninstallStore {
 
     private(set) var apps: [InstalledApp] = []
     private(set) var isLoadingApps = false
+    private var isScanningApps = false
     private(set) var appSizes: [URL: Int64] = [:]
     var search = ""
 
@@ -56,11 +57,15 @@ final class UninstallStore {
 
     // MARK: - Loading
 
+    /// Scans on every visit to catch new or removed apps, but only shows the spinner while the list is still empty.
     func loadApps() {
-        guard !isLoadingApps else { return }
-        isLoadingApps = true
+        guard !isScanningApps, !isUninstalling else { return }
+        isScanningApps = true
+        isLoadingApps = apps.isEmpty
         Task {
-            apps = await AppLibrary.load()
+            let loaded = await AppLibrary.load()
+            if loaded != apps { apps = loaded }
+            isScanningApps = false
             isLoadingApps = false
             #if DEBUG
             if let id = UserDefaults.standard.string(forKey: "debug.uninstall") {
