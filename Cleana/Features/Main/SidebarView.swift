@@ -6,6 +6,7 @@ struct SidebarView: View {
     @Environment(CleanStore.self) private var store
     @State private var storage = StorageStore.shared
     @State private var spaceMap = SpaceMapStore.shared
+    @State private var appCaches = ReviewStore.appCaches
 
     var body: some View {
         // A tool opened from its group keeps the group row selected.
@@ -30,6 +31,11 @@ struct SidebarView: View {
                     )
                     .tag(Route.group(group))
                 }
+            }
+
+            Section("Review") {
+                SidebarRow(title: "App Caches", subtitle: nil, symbol: .shippingboxFill, color: .purple, size: appCaches.hasScanned ? appCaches.totalSize : nil)
+                    .tag(Route.appCaches)
             }
 
             Section("Settings") {

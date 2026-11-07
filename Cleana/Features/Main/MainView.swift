@@ -30,6 +30,7 @@ struct MainView: View {
             if UserDefaults.standard.string(forKey: "debug.uninstall") != nil { route = .uninstaller }
             if UserDefaults.standard.string(forKey: "debug.storage") != nil { route = .storage }
             if UserDefaults.standard.string(forKey: "debug.spaceMap") != nil { route = .spaceMap }
+            if UserDefaults.standard.string(forKey: "debug.appCaches") != nil { route = .appCaches }
             #endif
         }
         // Cleaning frees space and the app may have been away while disks changed.
@@ -49,6 +50,7 @@ struct MainView: View {
         case .spaceMap: SpaceMapView()
         case let .group(group): GroupView(group: group, route: $route)
         case let .category(category): CategoryView(category: category, route: $route)
+        case .appCaches: AppCachesView()
         case let .settings(pane): SettingsDetailView(pane: pane)
         }
     }
@@ -74,7 +76,7 @@ struct MainView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
-            if case .uninstaller = route { } else if case .storage = route { } else if case .spaceMap = route { } else if case .settings = route { } else if store.phase.isBusy {
+            if case .uninstaller = route { } else if route?.isReview == true { } else if case .storage = route { } else if case .spaceMap = route { } else if case .settings = route { } else if store.phase.isBusy {
                 Button { store.cancel() } label: { Label("Stop", systemSymbol: .stopFill) }
                     .help("Stop (⌘.)")
             } else {

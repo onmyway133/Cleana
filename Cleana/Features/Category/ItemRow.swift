@@ -7,6 +7,8 @@ struct ItemRow: View {
     let item: ScanItem
     let isSelected: Bool
     var isRemoving = false
+    /// A file whose icon to show instead of the item's own, like the app that owns a cache folder.
+    var iconURL: URL?
     let toggle: () -> Void
     @State private var isHovered = false
 
@@ -16,7 +18,7 @@ struct ItemRow: View {
                 .toggleStyle(.checkbox)
                 .labelsHidden()
                 .accessibilityLabel(item.name)
-            Image(nsImage: NSWorkspace.shared.icon(forFile: item.url.path(percentEncoded: false)))
+            Image(nsImage: NSWorkspace.shared.icon(forFile: (iconURL ?? item.url).path(percentEncoded: false)))
                 .resizable()
                 .frame(width: 22, height: 22)
                 .accessibilityHidden(true)

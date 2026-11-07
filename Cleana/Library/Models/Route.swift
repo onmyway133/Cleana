@@ -10,6 +10,8 @@ enum Route: Hashable {
     case group(CleanCategory.Group)
     /// One tool, opened from its group, Smart Scan or a shortcut.
     case category(CleanCategory)
+    /// Every app's cache folder, to review and pick from.
+    case appCaches
     case settings(SettingsPane)
 }
 
@@ -31,5 +33,15 @@ extension Route {
     /// The sidebar row to highlight. A tool keeps its group selected, like a folder in Space Map.
     var sidebarRoute: Route {
         if case let .category(category) = self { .group(category.group) } else { self }
+    }
+}
+
+extension Route {
+    /// Pages under Review, which bring their own Scan and Move to Trash.
+    var isReview: Bool {
+        switch self {
+        case .appCaches: true
+        default: false
+        }
     }
 }

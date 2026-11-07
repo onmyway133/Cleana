@@ -734,3 +734,30 @@ struct VersionTests {
         #expect(target.inUseReason(for: item, running: other, home: home, now: .now) == nil)
     }
 }
+
+struct AppCacheScannerTests {
+    @Test func skipsFoldersTheCatalogCleans() {
+        let patterns = AppCacheScanner.coveredPatterns()
+        for name in ["org.swift.swiftpm", "pnpm", "Homebrew", "JetBrains", "go-build", "Google"] {
+            #expect(AppCacheScanner.isCovered(name, by: patterns), "\(name)")
+        }
+        for name in ["com.microsoft.VSCode.ShipIt", "BraveSoftware", "Sparkle_generate_appcast"] {
+            #expect(!AppCacheScanner.isCovered(name, by: patterns), "\(name)")
+        }
+    }
+
+    @Test func listsEachUncoveredFolderBigEnough() async throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let caches = home.appending(path: "Library/Caches")
+        for name in ["com.example.big", "pnpm", "tiny"] {
+            try FileManager.default.createDirectory(at: caches.appending(path: name), withIntermediateDirectories: true)
+        }
+        try Data(count: 2_000_000).write(to: caches.appending(path: "com.example.big/blob"))
+        try Data(count: 2_000_000).write(to: caches.appending(path: "pnpm/blob"))
+        try Data(count: 10).write(to: caches.appending(path: "tiny/blob"))
+
+        let found = await AppCacheScanner.scan(home: home)
+        #expect(found.items.map(\.name) == ["com.example.big"])
+    }
+}
