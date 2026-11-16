@@ -1,8 +1,17 @@
+#if STANDALONE
+import Sumflare
+#endif
 import SwiftUI
 
 @main
 struct CleanaApp: App {
     @State private var store = CleanStore.shared
+
+    init() {
+        #if STANDALONE
+        Sumflare.configure(appKey: "8599991157d6740991e343dc065c1ee1", host: "https://indiegoodies.sumflare.com")
+        #endif
+    }
 
     var body: some Scene {
         Window("Cleana", id: "main") {
