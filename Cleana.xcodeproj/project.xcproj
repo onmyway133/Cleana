@@ -39,8 +39,11 @@
       "kind": "local",
       "path": "../Reuse/ReuseAcross",
     }, {
-      "kind": "local",
-      "path": "../sumflare",
+      "kind": "remote",
+      "repository": "https://github.com/onmyway133/sumflare-sdk",
+      "version": {
+        "branch": "main",
+      },
     },
   ],
   "files": [
@@ -98,14 +101,6 @@
               ],
             }, {
               "kind": "group",
-              "path": "Paywall",
-              "children": [
-                { "path": "PaywallView.swift", "target-membership": [ "Cleana/compile-sources" ] },
-                { "path": "Plan.swift", "target-membership": [ "Cleana/compile-sources" ] },
-                { "path": "PlanRow.swift", "target-membership": [ "Cleana/compile-sources" ] },
-              ],
-            }, {
-              "kind": "group",
               "path": "Review",
               "children": [
                 { "path": "AppCachesView.swift", "target-membership": [ "Cleana/compile-sources" ] },
@@ -119,7 +114,6 @@
                 { "path": "AboutPane.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "FoldersPane.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "GeneralPane.swift", "target-membership": [ "Cleana/compile-sources" ] },
-                { "path": "LicensePane.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "SettingsPane.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "ShortcutsPane.swift", "target-membership": [ "Cleana/compile-sources" ] },
               ],
@@ -179,7 +173,6 @@
                 { "path": "Leftover.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "Route.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "ScanItem.swift", "target-membership": [ "Cleana/compile-sources" ] },
-                { "path": "ScanLimit.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "StorageVolume.swift", "target-membership": [ "Cleana/compile-sources" ] },
               ],
             }, {
@@ -231,7 +224,6 @@
           "kind": "group",
           "path": "Standalone",
           "children": [
-            { "path": "LicenseService.swift", "target-membership": [ "Cleana/compile-sources" ] },
             { "path": "SparkleService.swift", "target-membership": [ "Cleana/compile-sources" ] },
           ],
         },
@@ -248,7 +240,6 @@
       "name": "Packages",
       "children": [
         { "path": "<PROJECT>/../Reuse/ReuseAcross" },
-        { "path": "<PROJECT>/../sumflare" },
       ],
     }, {
       "kind": "group",
@@ -277,6 +268,7 @@
           "product-name": "ReuseAcross",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "package": "sumflare-sdk",
           "product-name": "Sumflare",
           "build-phase": { "build-phase": "frameworks" },
         }, {

@@ -120,7 +120,7 @@ final class CleanStore {
 
     /// Scans every target, or only those of `categories` while keeping the other results.
     func scan(_ categories: [CleanCategory]? = nil) {
-        guard !phase.isBusy, Plan.shared.allowsScan() else { return }
+        guard !phase.isBusy else { return }
         work?.cancel()
         let targets = categories.map { $0.flatMap(Catalog.targets(in:)) } ?? Catalog.targets
         let ids = Set(targets.map(\.id))

@@ -31,15 +31,5 @@ struct CleanaApp: App {
         .windowStyle(.hiddenTitleBar)
         .restorationBehavior(.disabled)
         .defaultLaunchBehavior(.suppressed)
-
-        #if STANDALONE
-        Window("Cleana Pro", id: WindowOpener.paywallID) {
-            PaywallView()
-        }
-        .windowResizability(.contentSize)
-        .windowStyle(.hiddenTitleBar)
-        .restorationBehavior(.disabled)
-        .defaultLaunchBehavior(.suppressed)
-        #endif
     }
 }

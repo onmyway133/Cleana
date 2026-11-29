@@ -3,13 +3,12 @@ import SwiftUI
 
 /// Settings sections shown in the main window's sidebar.
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, license, folders, shortcuts, about
+    case general, folders, shortcuts, about
     var id: Self { self }
 
     var title: String {
         switch self {
         case .general: "General"
-        case .license: "License"
         case .folders: "Folders"
         case .shortcuts: "Shortcuts"
         case .about: "About"
@@ -19,7 +18,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     var symbol: SFSymbol {
         switch self {
         case .general: .gearshapeFill
-        case .license: .checkmarkSealFill
         case .folders: .folderFill
         case .shortcuts: .keyboardFill
         case .about: .infoCircleFill
@@ -29,7 +27,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .general: .gray
-        case .license: .green
         case .folders: .blue
         case .shortcuts: .orange
         case .about: .pink
@@ -51,10 +48,6 @@ struct SettingsDetailView: View {
     private var content: some View {
         switch pane {
         case .general: GeneralPane()
-        case .license:
-            #if STANDALONE
-            LicensePane()
-            #endif
         case .folders: FoldersPane()
         case .shortcuts: ShortcutsPane()
         case .about: AboutPane()

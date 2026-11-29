@@ -1,5 +1,5 @@
 {
-  "originHash" : "8e6fc500ed9b438f71da6950c1e68701d6229252e302974571d85fc0ef1c7e8a",
+  "originHash" : "1861ba29e713ca24c9ff3e62287b39ba5d5c03ffb16c65d95f8de045f2473111",
   "pins" : [
     {
       "identity" : "keyboardshortcuts",
@@ -44,6 +44,15 @@
       "state" : {
         "revision" : "eef1a539a373c1f1a320624b1130fc5de7b2e100",
         "version" : "2.10.0"
+      }
+    },
+    {
+      "identity" : "sumflare-sdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/onmyway133/sumflare-sdk",
+      "state" : {
+        "branch" : "main",
+        "revision" : "c26201ca1e0965a4f9f73d6deb99306b3ae0e94e"
       }
     },
     {

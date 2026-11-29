@@ -27,6 +27,6 @@ added.
 
 ## Building
 
-The project needs Xcode 27.2 or later (it uses the JSON project format). The official build links two private packages (license
-handling and usage counting) that aren't in this repo, so the project won't build as is. Read
+The project needs Xcode 27.2 or later (it uses the JSON project format). The official build links two private packages (shared app
+helpers and usage counting) that aren't in this repo, so the project won't build as is. Read
 the code, open issues, and send pull requests; they are built and tested before merging.

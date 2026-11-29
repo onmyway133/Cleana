@@ -410,32 +410,6 @@ struct UninstallTests {
     }
 }
 
-struct ScanLimitTests {
-    var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        return calendar
-    }
-
-    let morning = Date(timeIntervalSince1970: 1_800_000_000) // 2027-01-15 08:00 UTC
-
-    @Test func countsDownWithinADayAndStopsAtZero() {
-        var limit = ScanLimit(day: .distantPast, count: 0)
-        for used in 1...ScanLimit.perDay {
-            limit = limit.recording(at: morning, calendar: calendar)
-            #expect(limit.remaining(at: morning, calendar: calendar) == ScanLimit.perDay - used)
-        }
-        #expect(limit.recording(at: morning, calendar: calendar).remaining(at: morning, calendar: calendar) == 0)
-    }
-
-    @Test func startsOverTheNextDay() {
-        let used = ScanLimit(day: calendar.startOfDay(for: morning), count: ScanLimit.perDay)
-        let tomorrow = morning.addingTimeInterval(86_400)
-        #expect(used.remaining(at: tomorrow, calendar: calendar) == ScanLimit.perDay)
-        #expect(used.recording(at: tomorrow, calendar: calendar).count == 1)
-    }
-}
-
 struct StorageVolumeTests {
     func volume(total: Int64, important: Int64, now: Int64) -> StorageVolume {
         StorageVolume(url: URL(filePath: "/"), name: "Disk", total: total, availableForImportantUsage: important,

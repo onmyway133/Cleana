@@ -13,18 +13,6 @@ final class Settings: ObservableObject {
     @AppStorage("clean.confirms") var confirmsBeforeCleaning = true
     /// The welcome window was closed at least once.
     @AppStorage("onboarding.completed") var hasCompletedOnboarding = false
-    /// Start of the day `scanCount` belongs to, as seconds since the reference date.
-    @AppStorage("plan.scanDay") private var scanDay: Double = 0
-    /// Scans started on `scanDay` without a license.
-    @AppStorage("plan.scanCount") private var scanCount = 0
-
-    var scanLimit: ScanLimit {
-        get { ScanLimit(day: Date(timeIntervalSinceReferenceDate: scanDay), count: scanCount) }
-        set {
-            scanDay = newValue.day.timeIntervalSinceReferenceDate
-            scanCount = newValue.count
-        }
-    }
 
     var projectRoots: [URL] {
         get {
