@@ -6,4 +6,22 @@ xcuserdata/
 .build/
 */build/*
 /build/
-fastlane/report.xml
+
+# Private: planning, agent and release files stay local
+.kaji/
+.super/
+.claude/
+.codex/
+.cursor/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+fastlane/
+
+# Secrets and local environment
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+*.xcconfig.local
