@@ -57,3 +57,7 @@ Cleana checks for updates on its own. You can also download the latest version f
 
 Found a bug or want something cleaned? [Open an issue](https://github.com/onmyway133/Cleana/issues).
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to send changes.
+
+## License
+
+GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE).
