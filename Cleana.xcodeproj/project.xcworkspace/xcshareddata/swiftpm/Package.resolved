@@ -1,5 +1,5 @@
 {
-  "originHash" : "1861ba29e713ca24c9ff3e62287b39ba5d5c03ffb16c65d95f8de045f2473111",
+  "originHash" : "e3cfa04b2886b8f447df263e4b9939d904d1a2d3f0cbe09fb6977c0c8aedc27e",
   "pins" : [
     {
       "identity" : "keyboardshortcuts",
@@ -17,15 +17,6 @@
       "state" : {
         "revision" : "a04ec1c363be3627734f6dad757d82f5d4fa8fcc",
         "version" : "1.1.0"
-      }
-    },
-    {
-      "identity" : "purchases-ios",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/RevenueCat/purchases-ios",
-      "state" : {
-        "revision" : "95ad250230efa7fc3e811c158ed264832aed2e79",
-        "version" : "5.95.0"
       }
     },
     {
@@ -53,15 +44,6 @@
       "state" : {
         "branch" : "main",
         "revision" : "c26201ca1e0965a4f9f73d6deb99306b3ae0e94e"
-      }
-    },
-    {
-      "identity" : "swiftui-introspect",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/siteline/SwiftUI-Introspect",
-      "state" : {
-        "revision" : "7f76fe19415a60ce28493c5ec67b8da629f27a44",
-        "version" : "27.1.0"
       }
     }
   ],

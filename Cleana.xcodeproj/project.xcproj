@@ -36,9 +36,6 @@
         "up-to-next-major-version": "2.6.0",
       },
     }, {
-      "kind": "local",
-      "path": "../Reuse/ReuseAcross",
-    }, {
       "kind": "remote",
       "repository": "https://github.com/onmyway133/sumflare-sdk",
       "version": {
@@ -237,12 +234,6 @@
       ],
     }, {
       "kind": "group",
-      "name": "Packages",
-      "children": [
-        { "path": "<PROJECT>/../Reuse/ReuseAcross" },
-      ],
-    }, {
-      "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Cleana.app", "id": "51C49949F9ED0E11B7FA05B6", "type": "wrapper.application", "index": false },
@@ -265,9 +256,6 @@
       ],
       "package-product-members": [
         {
-          "product-name": "ReuseAcross",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
           "package": "sumflare-sdk",
           "product-name": "Sumflare",
           "build-phase": { "build-phase": "frameworks" },
