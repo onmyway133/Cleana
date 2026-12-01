@@ -125,3 +125,99 @@ struct WorktreeScannerTests {
         #expect(found.size >= 50_000)
     }
 }
+
+@Suite(.serialized)
+struct WorktreeStatusTests {
+    /// A repository with a bare `origin`, its default branch pushed and `origin/HEAD` set.
+    func makeSandbox() throws -> GitSandbox {
+        let sandbox = try GitSandbox()
+        let origin = sandbox.root.appending(path: "origin.git")
+        try sandbox.git(["init", "-q", "--bare", "-b", "main", origin.path(percentEncoded: false)], in: sandbox.root)
+        try sandbox.git(["remote", "add", "origin", origin.path(percentEncoded: false)])
+        try sandbox.git(["push", "-q", "-u", "origin", "main"])
+        try sandbox.git(["remote", "set-head", "origin", "main"])
+        return sandbox
+    }
+
+    func statuses(_ sandbox: GitSandbox) async -> [String: WorktreeStatus] {
+        let worktrees = await WorktreeScanner.find(roots: [sandbox.repo], home: sandbox.root)
+        let checker = WorktreeChecker(gh: nil)
+        let found = await checker.statuses(of: worktrees)
+        return Dictionary(uniqueKeysWithValues: found.map { ($0.0.url.standardizedFileURL.path(percentEncoded: false).trimmingSuffix("/").split(separator: "/").last.map(String.init) ?? "", $0.1) })
+    }
+
+    @Test func tellsMergedFromWorkInProgress() async throws {
+        let sandbox = try makeSandbox()
+
+        // Merged with a merge commit.
+        let merged = try sandbox.addWorktree("merged")
+        try sandbox.commit("merged-work", in: merged)
+        // Merged by rebase: the same change, committed again on main.
+        let rebased = try sandbox.addWorktree("rebased")
+        try sandbox.commit("rebased-work", in: rebased)
+        // Squash merged: two commits landed as one.
+        let squashed = try sandbox.addWorktree("squashed")
+        try sandbox.commit("squash-one", in: squashed)
+        try sandbox.commit("squash-two", in: squashed)
+        // Pushed but not merged, like an open pull request.
+        let open = try sandbox.addWorktree("open")
+        try sandbox.commit("open-work", in: open)
+        try sandbox.git(["push", "-q", "-u", "origin", "open"], in: open)
+        // Committed but never pushed.
+        let local = try sandbox.addWorktree("local")
+        try sandbox.commit("local-work", in: local)
+        // Untracked file.
+        let dirty = try sandbox.addWorktree("dirty")
+        try sandbox.write("notes.txt", "draft", in: dirty)
+        // Opened and left.
+        _ = try sandbox.addWorktree("untouched")
+        // Locked by a live process, and by one that ended.
+        let locked = try sandbox.addWorktree("locked")
+        try sandbox.git(["worktree", "lock", "--reason", "claude session locked (pid \(getpid()))", locked.path(percentEncoded: false)])
+        let stale = try sandbox.addWorktree("stale")
+        try sandbox.git(["worktree", "lock", "--reason", "claude session stale (pid 999999)", stale.path(percentEncoded: false)])
+        // Folder deleted by hand.
+        let gone = try sandbox.addWorktree("gone")
+        try FileManager.default.removeItem(at: gone)
+
+        try sandbox.git(["merge", "-q", "--no-ff", "-m", "Merge merged", "merged"])
+        try sandbox.commit("rebased-work")
+        try sandbox.git(["merge", "-q", "--squash", "squashed"])
+        try sandbox.git(["commit", "-q", "-m", "Squashed"])
+        try sandbox.git(["push", "-q", "origin", "main"])
+
+        let found = await statuses(sandbox)
+        #expect(found["merged"] == .merged(pullRequest: nil))
+        #expect(found["rebased"] == .merged(pullRequest: nil))
+        #expect(found["squashed"] == .merged(pullRequest: nil))
+        #expect(found["open"] == .notMerged)
+        #expect(found["local"] == .unpushed(1))
+        #expect(found["dirty"] == .changes)
+        #expect(found["untouched"] == .nothingNew)
+        #expect(found["locked"] == .locked(reason: "claude session locked (pid \(getpid()))"))
+        #expect(found["stale"] == .nothingNew)
+        #expect(found["gone"] == .missing)
+    }
+
+    @Test func commitsAfterTheMergeAreNotMerged() async throws {
+        let sandbox = try makeSandbox()
+        let later = try sandbox.addWorktree("later")
+        try sandbox.commit("first-work", in: later)
+        try sandbox.git(["merge", "-q", "--no-ff", "-m", "Merge later", "later"])
+        try sandbox.git(["push", "-q", "origin", "main"])
+        try sandbox.commit("after-merge", in: later)
+
+        let found = await statuses(sandbox)
+        #expect(found["later"] == .unpushed(1))
+    }
+
+    @Test func blocksOnlyRiskyStatuses() {
+        #expect(WorktreeStatus.merged(pullRequest: 9585).title == "#9585 merged")
+        #expect(WorktreeStatus.merged(pullRequest: nil).isPreselected)
+        #expect(WorktreeStatus.missing.isPreselected)
+        #expect(!WorktreeStatus.notMerged.isPreselected && WorktreeStatus.notMerged.blockedReason == nil)
+        #expect(WorktreeStatus.changes.blockedReason != nil)
+        #expect(WorktreeStatus.unpushed(2).blockedReason != nil)
+        #expect(WorktreeStatus.locked(reason: nil).blockedReason != nil)
+    }
+}
