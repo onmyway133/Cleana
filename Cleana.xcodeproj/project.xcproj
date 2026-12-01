@@ -199,6 +199,7 @@
                 { "path": "SimulatorList.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "TreemapLayout.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "VolumeList.swift", "target-membership": [ "Cleana/compile-sources" ] },
+                { "path": "WorktreeScanner.swift", "target-membership": [ "Cleana/compile-sources" ] },
               ],
             }, {
               "kind": "group",
@@ -231,6 +232,7 @@
       "children": [
         { "path": "CleanaTests.swift", "target-membership": [ "CleanaTests/compile-sources" ] },
         { "path": "SpaceMapTests.swift", "target-membership": [ "CleanaTests/compile-sources" ] },
+        { "path": "WorktreeTests.swift", "target-membership": [ "CleanaTests/compile-sources" ] },
       ],
     }, {
       "kind": "group",
@@ -256,10 +258,6 @@
       ],
       "package-product-members": [
         {
-          "package": "sumflare-sdk",
-          "product-name": "Sumflare",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
           "package": "KeyboardShortcuts",
           "product-name": "KeyboardShortcuts",
           "build-phase": { "build-phase": "frameworks" },
@@ -274,6 +272,10 @@
         }, {
           "package": "Sparkle",
           "product-name": "Sparkle",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "sumflare-sdk",
+          "product-name": "Sumflare",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],
