@@ -52,16 +52,25 @@ nonisolated enum Shell {
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
         process.standardInput = FileHandle.nullDevice
+        // Finished when both the output is read to its end and the tool has exited. `waitUntilExit()` on a
+        // GCD thread sometimes kept waiting long after the tool exited, so the exit comes from `terminationHandler`.
+        let finished = DispatchGroup()
+        finished.enter()
+        finished.enter()
+        process.terminationHandler = { _ in finished.leave() }
         try process.run()
         let once = Once()
         let seconds = Double(timeout.components.seconds) + Double(timeout.components.attoseconds) / 1e18
         return try await withCheckedThrowingContinuation { continuation in
-            // Reading blocks until the tool exits, so it runs on its own thread instead of the cooperative pool.
+            // Reading blocks until the tool closes its output, so it runs on its own thread instead of the cooperative pool.
+            let data = DataBox()
             DispatchQueue.global(qos: .userInitiated).async {
-                let data = output.fileHandleForReading.readDataToEndOfFile()
-                process.waitUntilExit()
+                data.value = output.fileHandleForReading.readDataToEndOfFile()
+                finished.leave()
+            }
+            finished.notify(queue: .global(qos: .userInitiated)) {
                 once.resume(continuation) {
-                    Output(status: process.terminationStatus, data: data)
+                    Output(status: process.terminationStatus, data: data.value)
                 }
             }
             DispatchQueue.global().asyncAfter(deadline: .now() + seconds) {
@@ -71,6 +80,11 @@ nonisolated enum Shell {
                 }
             }
         }
+    }
+
+    /// The output, written by the reading thread before the group it leaves lets anything read it.
+    private final class DataBox: @unchecked Sendable {
+        var value = Data()
     }
 
     /// Resumes a continuation only for whichever of the reader and the timer gets there first.
