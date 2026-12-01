@@ -221,3 +221,59 @@ struct WorktreeStatusTests {
         #expect(WorktreeStatus.locked(reason: nil).blockedReason != nil)
     }
 }
+
+@Suite(.serialized)
+struct WorktreeRemoverTests {
+    func gitDir(_ sandbox: GitSandbox) -> URL { sandbox.repo.appending(path: ".git").standardizedFileURL }
+
+    func head(_ sandbox: GitSandbox, _ worktree: URL) throws -> String {
+        try sandbox.git(["rev-parse", "HEAD"], in: worktree)
+    }
+
+    @Test func trashesTheFolderAndDerivedDataThenPrunesAndKeepsTheBranch() async throws {
+        let sandbox = try GitSandbox()
+        let worktree = try sandbox.addWorktree("done")
+        let derivedData = sandbox.root.appending(path: "DerivedData/App-abc")
+        try FileManager.default.createDirectory(at: derivedData, withIntermediateDirectories: true)
+
+        try await WorktreeRemover(home: sandbox.root).remove(worktree, gitDir: gitDir(sandbox), head: head(sandbox, worktree), derivedData: [derivedData])
+
+        #expect(!FileManager.default.fileExists(atPath: worktree.path(percentEncoded: false)))
+        #expect(!FileManager.default.fileExists(atPath: derivedData.path(percentEncoded: false)))
+        #expect(try !sandbox.git(["worktree", "list"]).contains("/done"))
+        #expect(try sandbox.git(["branch", "--list", "done"]).contains("done"))
+    }
+
+    @Test func skipsAWorktreeThatChangedSinceTheScan() async throws {
+        let sandbox = try GitSandbox()
+        let dirty = try sandbox.addWorktree("dirty")
+        let dirtyHead = try head(sandbox, dirty)
+        try sandbox.write("notes.txt", "new", in: dirty)
+        await #expect(throws: WorktreeRemover.Failure.self) {
+            try await WorktreeRemover(home: sandbox.root).remove(dirty, gitDir: gitDir(sandbox), head: dirtyHead, derivedData: [])
+        }
+        #expect(FileManager.default.fileExists(atPath: dirty.path(percentEncoded: false)))
+
+        let moved = try sandbox.addWorktree("moved")
+        let movedHead = try head(sandbox, moved)
+        try sandbox.commit("later", in: moved)
+        await #expect(throws: WorktreeRemover.Failure.self) {
+            try await WorktreeRemover(home: sandbox.root).remove(moved, gitDir: gitDir(sandbox), head: movedHead, derivedData: [])
+        }
+        #expect(FileManager.default.fileExists(atPath: moved.path(percentEncoded: false)))
+    }
+
+    @Test func unlocksStaleLocksAndPrunesMissingFolders() async throws {
+        let sandbox = try GitSandbox()
+        let stale = try sandbox.addWorktree("stale")
+        try sandbox.git(["worktree", "lock", "--reason", "claude session stale (pid 999999)", stale.path(percentEncoded: false)])
+        try await WorktreeRemover(home: sandbox.root).remove(stale, gitDir: gitDir(sandbox), head: head(sandbox, stale), derivedData: [])
+        #expect(try !sandbox.git(["worktree", "list"]).contains("/stale"))
+
+        let gone = try sandbox.addWorktree("gone")
+        let goneHead = try head(sandbox, gone)
+        try FileManager.default.removeItem(at: gone)
+        try await WorktreeRemover(home: sandbox.root).remove(gone, gitDir: gitDir(sandbox), head: goneHead, derivedData: [])
+        #expect(try !sandbox.git(["worktree", "list"]).contains("/gone"))
+    }
+}

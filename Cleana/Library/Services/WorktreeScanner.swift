@@ -228,6 +228,19 @@ nonisolated enum WorktreeScanner {
         return path == folder || path.hasPrefix(folder + "/")
     }
 
+    /// Whether two paths name the same folder, even when one goes through `/private` or a symlink, or no longer exists.
+    static func isSame(_ lhs: URL, _ rhs: URL) -> Bool {
+        // A folder that's gone can't be resolved, so its parent is, and `/private/var` is written as `/var` either way.
+        func resolved(_ url: URL) -> String {
+            let path = Safety.resolvingParent(url).path(percentEncoded: false).trimmingSuffix("/")
+            for prefix in ["/private/var/", "/private/tmp/", "/private/etc/"] where path.hasPrefix(prefix) {
+                return String(path.dropFirst("/private".count))
+            }
+            return path
+        }
+        return resolved(lhs) == resolved(rhs)
+    }
+
     /// Sizes and dates for every worktree, plus the Derived Data built inside each one.
     private static func measure(_ worktrees: [Worktree], derivedData: [(folder: URL, workspace: URL)]) -> [Worktree] {
         var result = worktrees

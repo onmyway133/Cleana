@@ -48,7 +48,8 @@ nonisolated enum WorktreeReview {
             name: worktree.branch ?? worktree.url.lastPathComponent,
             detail: parts.joined(separator: " · "),
             size: worktree.totalSize,
-            lastModified: worktree.lastModified
+            lastModified: worktree.lastModified,
+            removal: .worktree(gitDir: worktree.commonDir, head: worktree.head, derivedData: worktree.derivedData)
         )
     }
 
@@ -57,9 +58,11 @@ nonisolated enum WorktreeReview {
         return status.blockedReason == nil ? .neutral : .warning
     }
 
-    /// Checked right before each worktree is removed.
+    /// Checked right before each worktree is removed: a terminal, agent session or app working in it keeps it.
     @MainActor
     static func inUseReason(_ item: ScanItem) -> String? {
-        nil
+        let running = RunningApps.processFolders()
+        let isUsed = running.contains { WorktreeScanner.isInside(URL(filePath: $0), item.url) }
+        return isUsed ? "Skipped while a program is open in it" : nil
     }
 }

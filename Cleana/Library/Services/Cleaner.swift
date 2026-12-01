@@ -24,6 +24,10 @@ nonisolated struct Cleaner: Sendable {
 
     @concurrent
     func remove(_ item: ScanItem) async throws {
+        if case let .worktree(gitDir, head, derivedData) = item.removal {
+            try await WorktreeRemover(home: home).remove(item.url, gitDir: gitDir, head: head, derivedData: derivedData)
+            return
+        }
         guard Safety.isRemovable(item.url, home: home) else { throw Failure.notAllowed(item.url) }
         switch item.removal {
         case .file:
@@ -37,6 +41,8 @@ nonisolated struct Cleaner: Sendable {
             try FileManager.default.removeItem(at: item.url)
         case let .simulator(udid):
             _ = try await Shell.run("/usr/bin/xcrun", ["simctl", "delete", udid])
+        case .worktree:
+            break
         }
         // Only count space that really left, in case a removal reported success but the item stayed.
         try Self.ensureGone(item.url)

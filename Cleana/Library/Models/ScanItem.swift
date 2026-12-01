@@ -25,6 +25,9 @@ nonisolated struct ScanItem: Identifiable, Hashable, Sendable {
         /// Read-only trees like the Go module cache: made writable, then deleted without the Trash.
         case forceDelete
         case simulator(udid: String)
+        /// A linked git worktree: its folder and Derived Data go to the Trash, then git forgets it.
+        /// `head` is the commit it was on when scanned, so one that moved on is left alone.
+        case worktree(gitDir: URL, head: String?, derivedData: [URL])
     }
 
     func with(removal: Removal) -> ScanItem {

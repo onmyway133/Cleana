@@ -17,6 +17,31 @@ nonisolated struct RunningApps: Sendable {
         )
     }
 
+    /// The working folders and program paths of every process the user can see, like a shell or
+    /// Claude Code session sitting in a worktree.
+    static func processFolders() -> Set<String> {
+        var pids = [pid_t](repeating: 0, count: 8192)
+        let count = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
+        guard count > 0 else { return [] }
+        var folders = Set<String>()
+        var pathBuffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        for pid in pids.prefix(Int(count)) where pid > 0 {
+            var info = proc_vnodepathinfo()
+            let size = Int32(MemoryLayout<proc_vnodepathinfo>.size)
+            if proc_pidinfo(pid, PROC_PIDVNODEPATHINFO, 0, &info, size) == size {
+                let path = withUnsafeBytes(of: info.pvi_cdir.vip_path) { bytes in
+                    String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
+                }
+                if !path.isEmpty, path != "/" { folders.insert(path) }
+            }
+            let length = proc_pidpath(pid, &pathBuffer, UInt32(pathBuffer.count))
+            if length > 0 {
+                folders.insert(String(decoding: pathBuffer.prefix(Int(length)).map { UInt8(bitPattern: $0) }, as: UTF8.self))
+            }
+        }
+        return folders
+    }
+
     /// Short process names and program paths from libproc, like `xcodebuild` or `launchd_sim`.
     /// Command line tools don't show up as running applications.
     private static func processes() -> (names: Set<String>, paths: Set<String>) {

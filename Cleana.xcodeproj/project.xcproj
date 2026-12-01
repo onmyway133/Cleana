@@ -203,6 +203,7 @@
                 { "path": "WorktreeScanner.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "WorktreeStatus.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "WorktreeReview.swift", "target-membership": [ "Cleana/compile-sources" ] },
+                { "path": "WorktreeRemover.swift", "target-membership": [ "Cleana/compile-sources" ] },
               ],
             }, {
               "kind": "group",
