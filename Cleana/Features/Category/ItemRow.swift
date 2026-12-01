@@ -9,6 +9,10 @@ struct ItemRow: View {
     var isRemoving = false
     /// A file whose icon to show instead of the item's own, like the app that owns a cache folder.
     var iconURL: URL?
+    /// A short status, like "Merged", shown before the size.
+    var badge: ReviewBadge?
+    /// Why the item can't be selected. Its checkbox is off and disabled, and the reason replaces its subtitle.
+    var blockedReason: String?
     let toggle: () -> Void
     @State private var isHovered = false
 
@@ -17,6 +21,7 @@ struct ItemRow: View {
             Toggle(isOn: Binding(get: { isSelected }, set: { _ in toggle() })) { EmptyView() }
                 .toggleStyle(.checkbox)
                 .labelsHidden()
+                .disabled(blockedReason != nil)
                 .accessibilityLabel(item.name)
             Image(nsImage: NSWorkspace.shared.icon(forFile: (iconURL ?? item.url).path(percentEncoded: false)))
                 .resizable()
@@ -24,7 +29,14 @@ struct ItemRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.name).lineLimit(1).truncationMode(.middle)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                if let blockedReason {
+                    Label(blockedReason, systemSymbol: .lockFill)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .lineLimit(1)
+                } else {
+                    Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                }
             }
             Spacer(minLength: 8)
             if isRemoving {
@@ -36,6 +48,9 @@ struct ItemRow: View {
                     .controlSize(.small)
                     .help("Show in Finder")
             }
+            if let badge {
+                BadgeView(badge: badge)
+            }
             Text(item.size.byteText)
                 .font(.callout)
                 .monospacedDigit()
@@ -46,11 +61,13 @@ struct ItemRow: View {
         .padding(.vertical, 6)
         .background(background, in: .rect(cornerRadius: 10))
         .contentShape(.rect(cornerRadius: 10))
-        .onTapGesture(perform: toggle)
+        .onTapGesture { if blockedReason == nil { toggle() } }
         .onHover { isHovered = $0 }
         .contextMenu {
             Button("Show in Finder", systemSymbol: .folder) { reveal() }
-            Button(isSelected ? "Deselect" : "Select", systemSymbol: .checkmarkCircle, action: toggle)
+            if blockedReason == nil {
+                Button(isSelected ? "Deselect" : "Select", systemSymbol: .checkmarkCircle, action: toggle)
+            }
         }
     }
 
@@ -71,5 +88,28 @@ struct ItemRow: View {
 
     private func reveal() {
         NSWorkspace.shared.activateFileViewerSelecting([item.url])
+    }
+}
+
+/// A small tinted capsule, like "Merged" on a worktree row.
+private struct BadgeView: View {
+    let badge: ReviewBadge
+
+    var body: some View {
+        Text(badge.text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(color.opacity(0.15), in: .capsule)
+    }
+
+    private var color: Color {
+        switch badge.tone {
+        case .good: .green
+        case .warning: .orange
+        case .neutral: .secondary
+        }
     }
 }

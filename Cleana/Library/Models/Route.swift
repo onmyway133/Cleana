@@ -14,6 +14,8 @@ enum Route: Hashable {
     case appCaches
     /// Big files in the user's own folders, to review and pick from.
     case largeFiles
+    /// Git worktrees, to review and remove the merged ones.
+    case worktrees
     case settings(SettingsPane)
 }
 
@@ -42,7 +44,7 @@ extension Route {
     /// Pages under Review, which bring their own Scan and Move to Trash.
     var isReview: Bool {
         switch self {
-        case .appCaches, .largeFiles: true
+        case .appCaches, .largeFiles, .worktrees: true
         default: false
         }
     }

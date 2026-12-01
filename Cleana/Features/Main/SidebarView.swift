@@ -8,6 +8,7 @@ struct SidebarView: View {
     @State private var spaceMap = SpaceMapStore.shared
     @State private var appCaches = ReviewStore.appCaches
     @State private var largeFiles = ReviewStore.largeFiles
+    @State private var worktrees = ReviewStore.worktrees
 
     var body: some View {
         // A tool opened from its group keeps the group row selected.
@@ -39,6 +40,8 @@ struct SidebarView: View {
                     .tag(Route.appCaches)
                 SidebarRow(title: "Large Files", subtitle: nil, symbol: .docFill, color: .pink, size: largeFiles.hasScanned ? largeFiles.totalSize : nil)
                     .tag(Route.largeFiles)
+                SidebarRow(title: "Worktrees", subtitle: nil, symbol: .arrowTriangleheadBranch, color: .teal, size: worktrees.hasScanned ? worktrees.totalSize : nil)
+                    .tag(Route.worktrees)
             }
 
             Section("Settings") {

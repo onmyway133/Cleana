@@ -15,5 +15,5 @@ extension Image {
 }
 
 extension Int64 {
-    var byteText: String { formatted(.byteCount(style: .file)) }
+    nonisolated var byteText: String { formatted(.byteCount(style: .file)) }
 }

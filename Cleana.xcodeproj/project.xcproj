@@ -102,6 +102,7 @@
               "children": [
                 { "path": "AppCachesView.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "LargeFilesView.swift", "target-membership": [ "Cleana/compile-sources" ] },
+                { "path": "WorktreesView.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "ReviewPage.swift", "target-membership": [ "Cleana/compile-sources" ] },
               ],
             }, {
@@ -201,6 +202,7 @@
                 { "path": "VolumeList.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "WorktreeScanner.swift", "target-membership": [ "Cleana/compile-sources" ] },
                 { "path": "WorktreeStatus.swift", "target-membership": [ "Cleana/compile-sources" ] },
+                { "path": "WorktreeReview.swift", "target-membership": [ "Cleana/compile-sources" ] },
               ],
             }, {
               "kind": "group",

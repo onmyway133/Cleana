@@ -116,6 +116,16 @@ struct ReviewPage: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 40)
+        } else if store.hasScanned, let unavailable = store.unavailable {
+            HStack(spacing: 12) {
+                Image(systemSymbol: .exclamationmarkTriangleFill)
+                    .tile(color: .orange, size: 28)
+                    .accessibilityHidden(true)
+                Text(unavailable).foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(14)
+            .glassEffect(.regular, in: .rect(cornerRadius: 18))
         } else if store.hasScanned && store.items.isEmpty {
             HStack(spacing: 12) {
                 Image(systemSymbol: .checkmark)
@@ -153,7 +163,9 @@ struct ReviewPage: View {
                         item: item,
                         isSelected: store.isSelected(item),
                         isRemoving: store.cleaning?.current == item,
-                        iconURL: store.icons[item.url]
+                        iconURL: store.icons[item.url],
+                        badge: store.badges[item.url],
+                        blockedReason: store.blocked[item.url]
                     ) { store.toggle(item) }
                     .disabled(store.cleaning != nil)
                 }
