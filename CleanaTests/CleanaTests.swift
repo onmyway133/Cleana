@@ -766,3 +766,25 @@ struct LargeFileScannerTests {
         #expect(found.items.first { $0.name == "Xcode.xip" }?.detail == "Installer · Downloads")
     }
 }
+
+@MainActor
+struct ScanScopeTests {
+    @Test func groupScanMarksOnlyItsToolsAsScanning() {
+        let store = CleanStore()
+        store.scan(CleanCategory.Group.tools.categories)
+        defer { store.cancel() }
+        #expect(store.scanScope == CleanCategory.Group.tools.categories)
+        #expect(store.isScanning(.tools))
+        #expect(store.isScanning(.homebrew))
+        #expect(!store.isScanning(.languages))
+        #expect(!store.isScanning(.javascript))
+        #expect(Catalog.targets(in: .python).allSatisfy { !store.isScanning($0) })
+    }
+
+    @Test func stopClearsScanning() {
+        let store = CleanStore()
+        store.scan(.homebrew)
+        store.cancel()
+        #expect(!store.isScanning(.homebrew))
+    }
+}

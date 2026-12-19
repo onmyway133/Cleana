@@ -56,7 +56,7 @@ struct HomeView: View {
     private var title: String {
         switch store.phase {
         case .idle: "Clear out developer junk"
-        case .scanning: "Scanning…"
+        case .scanning: store.scanScope.map { "Scanning \(scopeTitle($0))…" } ?? "Scanning…"
         case .scanned: store.totalSize > 0 ? "\(store.selectedSize.byteText) ready to clean" : "Your Mac is spotless"
         case .cleaning: "Cleaning…"
         case let .finished(freed, _): "\(freed.byteText) cleaned"
@@ -72,6 +72,12 @@ struct HomeView: View {
             failures.isEmpty ? (Settings.shared.deletesPermanently ? "Space is free again." : "Moved to the Trash. Empty it to free the space.")
                 : "\(failures.count) items couldn't be removed."
         }
+    }
+
+    /// A group's name when the scan covers its tools, else the tools' names.
+    private func scopeTitle(_ categories: [CleanCategory]) -> String {
+        if let group = CleanCategory.Group.allCases.first(where: { $0.categories == categories }) { return group.title }
+        return categories.map(\.title).formatted(.list(type: .and))
     }
 
     // MARK: - Actions

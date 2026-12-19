@@ -54,7 +54,7 @@ struct TargetCard: View {
     @ViewBuilder
     private var trailing: some View {
         if result == nil {
-            if store.phase == .scanning {
+            if store.isScanning(target) {
                 ProgressView().controlSize(.small)
             }
         } else if items.isEmpty {

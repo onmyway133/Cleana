@@ -15,7 +15,7 @@ struct CategoryView: View {
                 header
                 cleanBanner
                     .transition(.move(edge: .top).combined(with: .opacity))
-                if !store.isScanned(category) && !store.phase.isBusy {
+                if !store.isScanned(category) && !store.isScanning(category) {
                     emptyState
                 }
                 ForEach(Catalog.targets(in: category)) { target in
@@ -98,6 +98,7 @@ struct CategoryView: View {
                 .foregroundStyle(.secondary)
             Spacer()
             Button("Scan", systemSymbol: .magnifyingglass) { store.scan(category) }
+                .disabled(store.phase.isBusy)
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
         }

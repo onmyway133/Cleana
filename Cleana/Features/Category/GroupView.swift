@@ -11,7 +11,7 @@ struct GroupView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                if !store.isScanned(group) && !store.phase.isBusy {
+                if !store.isScanned(group) && !store.isScanning(group) {
                     emptyState
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 14)], spacing: 14) {
@@ -21,7 +21,8 @@ struct GroupView: View {
                             totalSize: store.totalSize(category),
                             selectedSize: store.selectedSize(category),
                             itemCount: store.items(in: category).count,
-                            isScanned: store.isScanned(category)
+                            isScanned: store.isScanned(category),
+                            isScanning: store.isScanning(category)
                         ) {
                             route = .category(category)
                         }
@@ -70,6 +71,7 @@ struct GroupView: View {
                 .foregroundStyle(.secondary)
             Spacer()
             Button("Scan", systemSymbol: .magnifyingglass) { store.scan(group.categories) }
+                .disabled(store.phase.isBusy)
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
         }

@@ -13,6 +13,10 @@ final class CleanStore {
     private(set) var results: [CleanTarget.ID: TargetResult] = [:]
     var selection: Set<URL> = []
     private(set) var lastScanDate: Date?
+    /// Targets the running scan hasn't finished yet, so only their pages show it.
+    private(set) var scanningIDs: Set<CleanTarget.ID> = []
+    /// What the running or last scan covered: some tools, or every tool when nil.
+    private(set) var scanScope: [CleanCategory]?
     /// Counts and bytes for the clean in progress, kept until the result is dismissed.
     private(set) var cleaning: CleanProgress?
     private var work: Task<Void, Never>?
@@ -84,6 +88,10 @@ final class CleanStore {
     }
 
     func isScanned(_ group: CleanCategory.Group) -> Bool { group.categories.contains(where: isScanned) }
+
+    func isScanning(_ target: CleanTarget) -> Bool { scanningIDs.contains(target.id) }
+    func isScanning(_ category: CleanCategory) -> Bool { Catalog.targets(in: category).contains(where: isScanning) }
+    func isScanning(_ group: CleanCategory.Group) -> Bool { group.categories.contains(where: isScanning) }
     func selectedSize(_ group: CleanCategory.Group) -> Int64 { group.categories.reduce(0) { $0 + selectedSize($1) } }
     func totalSize(_ group: CleanCategory.Group) -> Int64 { group.categories.reduce(0) { $0 + totalSize($1) } }
 
@@ -129,6 +137,8 @@ final class CleanStore {
             results[id] = nil
         }
         phase = .scanning
+        scanningIDs = ids
+        scanScope = categories
         cleaning = nil
         progress = 0
         let roots = Settings.shared.projectRoots
@@ -151,6 +161,7 @@ final class CleanStore {
                     // A folder matched by two targets (like `build` for Gradle and CMake) is listed once.
                     let result = TargetResult(target: found.target, items: found.items.filter { claimed.insert($0.url).inserted })
                     results[result.target.id] = result
+                    scanningIDs.remove(result.target.id)
                     selection.formUnion(result.target.preselected(result.items, now: .now))
                     progress = Double(done) / Double(targets.count)
                     statusText = "Checked \(done) of \(targets.count) · \(result.target.title)"
@@ -158,6 +169,7 @@ final class CleanStore {
             }
             guard !Task.isCancelled else { return }
             lastScanDate = .now
+            scanningIDs = []
             statusText = ""
             phase = .scanned
         }
@@ -173,6 +185,7 @@ final class CleanStore {
         work?.cancel()
         projectsWork?.cancel()
         work = nil
+        scanningIDs = []
         statusText = ""
         phase = hasResults ? .scanned : .idle
     }
