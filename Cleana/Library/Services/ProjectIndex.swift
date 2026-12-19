@@ -42,20 +42,50 @@ nonisolated struct ProjectIndex: Sendable {
     static func build(roots: [URL], rules: [ProjectRule]) async -> ProjectIndex {
         var index = ProjectIndex()
         var visited = Set<String>()
-        for root in roots {
-            index.walk(root, depth: 0, rules: rules, visited: &visited)
+        var branches: [URL] = []
+        for root in roots where visited.insert(root.standardizedFileURL.path(percentEncoded: false)).inserted {
+            branches += index.visit(root, rules: rules)
+        }
+        // Each folder under a root, usually one project, is walked in parallel, so one big tree doesn't hold up the rest.
+        await withTaskGroup(of: ProjectIndex.self) { group in
+            for branch in branches {
+                group.addTask {
+                    var branchIndex = ProjectIndex()
+                    var branchVisited = Set<String>()
+                    branchIndex.walk(branch, depth: 1, rules: rules, visited: &branchVisited)
+                    return branchIndex
+                }
+            }
+            for await branchIndex in group {
+                index.merge(branchIndex)
+            }
+        }
+        // Branches finish in any order, and overlapping roots can find a folder twice.
+        for (rule, urls) in index.artifacts {
+            index.artifacts[rule] = Array(Set(urls)).sorted { $0.path(percentEncoded: false) < $1.path(percentEncoded: false) }
         }
         return index
+    }
+
+    private mutating func merge(_ other: ProjectIndex) {
+        artifacts.merge(other.artifacts, uniquingKeysWith: +)
     }
 
     private mutating func walk(_ folder: URL, depth: Int, rules: [ProjectRule], visited: inout Set<String>) {
         guard depth <= Self.maxDepth, !Task.isCancelled else { return }
         guard visited.insert(folder.standardizedFileURL.path(percentEncoded: false)).inserted else { return }
-        guard let children = try? FileManager.default.contentsOfDirectory(
+        for child in visit(folder, rules: rules) {
+            walk(child, depth: depth + 1, rules: rules, visited: &visited)
+        }
+    }
+
+    /// Records the artifacts directly inside `folder` and returns the subfolders to look in next.
+    private mutating func visit(_ folder: URL, rules: [ProjectRule]) -> [URL] {
+        guard !Task.isCancelled, let children = try? FileManager.default.contentsOfDirectory(
             at: folder,
             includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey],
             options: []
-        ) else { return }
+        ) else { return [] }
 
         let names = Set(children.map(\.lastPathComponent))
         var claimed = Set<String>()
@@ -72,12 +102,11 @@ nonisolated struct ProjectIndex: Sendable {
             }
         }
 
-        for child in children {
+        return children.filter { child in
             let name = child.lastPathComponent
-            guard !claimed.contains(name), !name.hasPrefix("."), !Self.skippedFolderNames.contains(name) else { continue }
+            guard !claimed.contains(name), !name.hasPrefix("."), !Self.skippedFolderNames.contains(name) else { return false }
             let values = try? child.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey])
-            guard values?.isDirectory == true, values?.isSymbolicLink != true, values?.isPackage != true else { continue }
-            walk(child, depth: depth + 1, rules: rules, visited: &visited)
+            return values?.isDirectory == true && values?.isSymbolicLink != true && values?.isPackage != true
         }
     }
 
